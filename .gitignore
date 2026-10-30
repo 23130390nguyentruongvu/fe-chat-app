@@ -1,0 +1,24 @@
+# IDE Settings (Chặn thư mục cấu hình của IntelliJ/Android Studio/WebStorm)
+.idea/
+*.iml
+
+# Node dependencies (Bộ thư viện npm/yarn)
+node_modules/
+
+# Build Output (Thư mục chứa code đã build ra Web)
+dist/
+build/
+
+# Environment Variables (Chứa thông tin bảo mật, API Key, Token Secret)
+.env
+.env.local
+.env.*.local
+
+# Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS rác từ hệ điều hành
+.DS_Store
+Thumbs.db
