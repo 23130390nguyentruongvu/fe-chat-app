@@ -1,0 +1,97 @@
+@import 'variables';
+@import 'mixins';
+
+.login-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  width: 100%;
+  background-color: $color-bg-outer;
+  padding: 20px;
+  box-sizing: border-box;
+}
+.login-container {
+  width: 100%;
+  max-width: 400px;
+  background-color: $sidebar-bg;
+  border-radius: 16px;
+  padding: 40px 32px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+  h2 {
+    color: $sidebar-text;
+    margin: 0 0 28px 0;
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 8px;
+      border: 1px solid $sidebar-header-bg;
+      background-color: $sidebar-input-bg;
+      color: $sidebar-text;
+      font-size: 14px;
+      outline: none;
+      box-sizing: border-box;
+      transition: all 0.2s ease;
+      &::placeholder {
+        color: $sidebar-text-sub;
+      }
+      &:focus {
+        border-color: $color-primary;
+        box-shadow: 0 0 0 2px rgba($color-primary, 0.25);
+      }
+    }
+    .forgot-password {
+      margin: -4px 0 4px 0;
+      text-align: right;
+      font-size: 13px;
+      color: $sidebar-text-sub;
+      cursor: pointer;
+      transition: color 0.2s;
+      &:hover {
+        color: $color-primary;
+        text-decoration: underline;
+      }
+    }
+    button[type='submit'] {
+      width: 100%;
+      padding: 13px;
+      margin-top: 28px;
+      background-color: $color-primary;
+      color: $sidebar-text;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      &:hover {
+        background-color: $color-primary-hover;
+      }
+    }
+  }
+  .register {
+    margin-top: 24px;
+    margin-bottom: 0;
+    font-size: 14px;
+    text-align: center;
+    color: $sidebar-text-sub;
+    a {
+      color: $color-primary;
+      font-weight: 600;
+      text-decoration: none;
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
