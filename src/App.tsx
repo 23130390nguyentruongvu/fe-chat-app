@@ -1,6 +1,11 @@
-import AppRouter from "./routers/AppRouter.tsx";
+import './App.css'
+import Login from "./pages/login.tsx";
 
 function App() {
-  return <AppRouter/>
+
+  return (
+      <Login/>
+  )
 }
-export default App;
+
+export default App
