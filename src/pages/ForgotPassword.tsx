@@ -1,6 +1,6 @@
 import {useState} from "react";
 import * as React from "react";
-
+import '../styles/ForgotPassword.scss'
 function ForgotPassword(){
     const [email, setEmail] = useState<string>('');
     const handleSubmit = (e:React.SubmitEvent)=>{
