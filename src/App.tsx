@@ -1,10 +1,10 @@
 import './App.css'
-import Home from "./pages/Home.tsx";
+import ForgotPassword from "./pages/ForgotPassword.tsx";
 
 function App() {
 
   return (
-    <Home/>
+    <ForgotPassword/>
   )
 }
 
