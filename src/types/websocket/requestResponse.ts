@@ -24,7 +24,7 @@ export interface WsClientToServerRequest<T> {
     action: WsAction;
     data: {
         event: WsRequestEvent;
-        data: T;
+        data?: T;
     }
 }
 
