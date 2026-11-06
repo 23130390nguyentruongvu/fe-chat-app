@@ -1,0 +1,98 @@
+.appShell {
+  display: flex;
+  width: 100%;
+  max-width: 1440px;
+  height: 100dvh;
+  flex-direction: column;
+  margin: 0 auto;
+  overflow: hidden;
+  color: #2f2d52;
+  background: #f3f2f8;
+  text-align: left;
+}
+
+.workspace {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.sidebarPanel {
+  min-width: 0;
+  flex: 0 0 340px;
+  overflow: hidden;
+}
+
+.conversationPlaceholder {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  color: #77748f;
+  background: #f3f2f8;
+  text-align: center;
+}
+
+.placeholderIcon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  place-items: center;
+  color: #5d5b8d;
+  background: #e8e7f1;
+  border-radius: 16px;
+  font-size: 20px;
+}
+
+.conversationPlaceholder h1 {
+  margin: 0;
+  color: #3e3c61;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.conversationPlaceholder p {
+  max-width: 300px;
+  color: #8280a5;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.darkTheme {
+  color: #f0eef8;
+  background: #242333;
+}
+
+.darkTheme .conversationPlaceholder {
+  color: #a7a6c5;
+  background: #242333;
+}
+
+.darkTheme .placeholderIcon {
+  color: #ddddf7;
+  background: #3a3950;
+}
+
+.darkTheme .conversationPlaceholder h1 {
+  color: #f0eef8;
+}
+
+.darkTheme .conversationPlaceholder p {
+  color: #a7a6c5;
+}
+
+@media (max-width: 700px) {
+  .sidebarPanel {
+    flex-basis: 100%;
+  }
+
+  .mobileSidebarOpen .conversationPlaceholder {
+    display: none;
+  }
+}

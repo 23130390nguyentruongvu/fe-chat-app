@@ -9,7 +9,7 @@ export default function HomeSidebar() {
     );
 
     return (
-        <aside className={styles.sidebar}>
+        <aside className={styles.sidebar} aria-label="Danh sách hội thoại">
             <SidebarHeader/>
 
             <SearchUser/>
