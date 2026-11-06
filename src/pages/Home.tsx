@@ -1,6 +1,7 @@
 import { useState } from "react";
-import AppHeader from "../components/chat/header/AppHeader.tsx";
+import Header from "../components/chat/header/Header.tsx";
 import HomeSidebar from "../components/chat/sidebar/HomeSidebar.tsx";
+import MessageInput from "../components/chat/chat_area/MessageInput.tsx";
 import styles from "./Home.module.css";
 
 export default function Home() {
@@ -9,7 +10,7 @@ export default function Home() {
 
     return (
         <div className={`${styles.appShell} ${theme === "dark" ? styles.darkTheme : ""}`}>
-            <AppHeader
+            <Header
                 sidebarOpen={sidebarOpen}
                 theme={theme}
                 onToggleSidebar={() => setSidebarOpen((open) => !open)}
@@ -23,12 +24,18 @@ export default function Home() {
                 >
                     <HomeSidebar />
                 </div>
-                <section className={styles.conversationPlaceholder} aria-label="Khu vực trò chuyện">
-                    <span className={styles.placeholderIcon} aria-hidden="true">
-                        <i className="fa-regular fa-comments" />
-                    </span>
-                    <h1>Chọn một cuộc trò chuyện</h1>
-                    <p>Chọn một người trong danh sách để bắt đầu trò chuyện.</p>
+                <section className={styles.chatPanel} aria-label="Khu vực trò chuyện">
+                    <div className={styles.chatHeader}>
+                        <h1>Cuộc trò chuyện</h1>
+                    </div>
+                    <div className={styles.conversationPlaceholder}>
+                        <span className={styles.placeholderIcon} aria-hidden="true">
+                            <i className="fa-regular fa-comments" />
+                        </span>
+                        <h1>Chọn một cuộc trò chuyện</h1>
+                        <p>Chọn một người trong danh sách để bắt đầu trò chuyện.</p>
+                    </div>
+                    <MessageInput theme={theme} />
                 </section>
             </main>
         </div>
