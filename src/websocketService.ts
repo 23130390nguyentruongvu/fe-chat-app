@@ -5,11 +5,18 @@ import type {
     WsResponseEvent
 } from "./types/websocket/requestResponse.ts";
 
+const RECONNECT_WINDOW_MS = 2 * 60 * 60 * 1000;
+
 type EventCallback<T = unknown> = (response: WsResponse<T>) => void;
 
 class WebsocketService {
     private static instance: WebsocketService;
     private ws: WebSocket | null;
+    private reconnectTimeout: ReturnType<typeof setTimeout> | null;
+    private reconnectStartedAt: number | null;
+    private reconnectDelay: number;
+    private shouldReconnect: boolean;
+    private onOpenCallback?: () => void;
     //Mỗi 1 sự kiện trả về server sẽ có các listener (callbacks) đăng kí nghe nó
     private listeners: Map<WsResponseEvent, Set<EventCallback<unknown>>>;
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -20,6 +27,10 @@ class WebsocketService {
     private constructor() {
         this.isConnected = false;
         this.ws = null;
+        this.reconnectTimeout = null;
+        this.reconnectStartedAt = null;
+        this.reconnectDelay = 1000;
+        this.shouldReconnect = false;
         this.listeners = new Map();
     }
 
@@ -31,6 +42,9 @@ class WebsocketService {
     }
 
     public connect(onOpen?: () => void) {
+        if (onOpen) {
+            this.onOpenCallback = onOpen;
+        }
         if (this.ws
             && (this.ws.readyState === WebSocket.OPEN
                 || this.ws.readyState === WebSocket.CONNECTING)
@@ -38,15 +52,30 @@ class WebsocketService {
             return;
         }
 
-        //mở websocket
+        this.shouldReconnect = true;
+        this.reconnectStartedAt = null;
+        this.reconnectDelay = 1000;
+        if (this.reconnectTimeout) {
+            clearTimeout(this.reconnectTimeout);
+            this.reconnectTimeout = null;
+        }
+        this.openConnection();
+    }
+
+    private openConnection() {
         this.ws = new WebSocket(this.URL);
+        const connection = this.ws;
         this.ws.onopen = () => {
+            if (this.ws !== connection) return;
             this.isConnected = true;
-            if (onOpen) onOpen();
+            this.reconnectStartedAt = null;
+            this.reconnectDelay = 1000;
+            this.onOpenCallback?.();
         };
 
         //listen
         this.ws.onmessage = (event) => {
+            if (this.ws !== connection) return;
             try {
                 const response: WsResponse<unknown> = JSON.parse(event.data);
                 if (response.event) {
@@ -61,8 +90,11 @@ class WebsocketService {
         }
 
         this.ws.onclose = () => {
+            if (this.ws !== connection) return;
             console.error('Closed websocket');
             this.isConnected = false;
+            this.ws = null;
+            this.scheduleReconnect();
         };
 
         this.ws.onerror = (error) => {
@@ -71,10 +103,10 @@ class WebsocketService {
     }
 
     //hàm cho component gọi gửi request
-    public send<T>(requestEvent: WsRequestEvent, payload?: T) {
+    public send<T>(requestEvent: WsRequestEvent, payload?: T): boolean {
         if(!this.ws || this.ws.readyState !== WebSocket.OPEN) {
             console.error('Không thể gửi do websocket không mở hoặc null');
-            return;
+            return false;
         }
 
         const requestToServer: WsClientToServerRequest<T> = {
@@ -85,7 +117,42 @@ class WebsocketService {
             }
         }
 
-        this.ws.send(JSON.stringify(requestToServer));
+        try {
+            this.ws.send(JSON.stringify(requestToServer));
+            return true;
+        } catch (error) {
+            console.error('Không thể gửi yêu cầu qua websocket:', error);
+            return false;
+        }
+    }
+
+    private scheduleReconnect() {
+        if (!this.shouldReconnect || this.reconnectTimeout) return;
+        if (this.reconnectStartedAt === null) {
+            this.reconnectStartedAt = Date.now();
+        }
+
+        const remaining = RECONNECT_WINDOW_MS - (Date.now() - this.reconnectStartedAt);
+        if (remaining <= 0) {
+            console.error('Đã hết thời gian tự động kết nối lại websocket.');
+            this.reconnectStartedAt = null;
+            return;
+        }
+
+        const delay = Math.min(this.reconnectDelay, remaining);
+        this.reconnectDelay = Math.min(this.reconnectDelay * 2, 10_000);
+        this.reconnectTimeout = setTimeout(() => {
+            this.reconnectTimeout = null;
+            if (!this.shouldReconnect) return;
+            if (this.reconnectStartedAt !== null
+                && Date.now() - this.reconnectStartedAt >= RECONNECT_WINDOW_MS
+            ) {
+                console.error('Đã hết thời gian tự động kết nối lại websocket.');
+                this.reconnectStartedAt = null;
+                return;
+            }
+            this.openConnection();
+        }, delay);
     }
 
     //hàm nghe response server trả về, trả về hàm hủy lắng nghe
@@ -113,10 +180,17 @@ class WebsocketService {
     }
 
     public disconnect(): void {
+        this.shouldReconnect = false;
+        this.reconnectStartedAt = null;
+        if (this.reconnectTimeout) {
+            clearTimeout(this.reconnectTimeout);
+            this.reconnectTimeout = null;
+        }
         if (this.ws) {
-            this.ws.close();
+            const connection = this.ws;
             this.ws = null;
             this.isConnected = false;
+            connection.close();
         }
     }
 }
