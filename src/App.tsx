@@ -1,8 +1,8 @@
 import './App.css'
-import Home from "./pages/Home.tsx";
 import {useWebsocketServiceSubscriber} from "./app/hooks.tsx";
 import {useEffect} from "react";
 import {wsService} from "./websocketService.ts";
+import Login from "./pages/login.tsx";
 
 function App() {
   useWebsocketServiceSubscriber();
@@ -12,7 +12,7 @@ function App() {
     });
   }, []);
   return (
-    <Home/>
+    <Login/>
   )
 }
 
