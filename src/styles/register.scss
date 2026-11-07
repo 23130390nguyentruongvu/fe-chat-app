@@ -85,11 +85,6 @@
         }
       }
 
-      .field-hint {
-        color: #747b83;
-        font-size: 12px;
-        line-height: 1.4;
-      }
     }
 
     button[type='submit'] {
@@ -119,6 +114,26 @@
         outline: 3px solid rgba(14, 113, 129, 0.3);
         outline-offset: 2px;
       }
+
+      &:disabled {
+        cursor: wait;
+        opacity: 0.72;
+      }
+    }
+  }
+
+  .register-message {
+    margin: 16px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: center;
+
+    &--succeeded {
+      color: #18794e;
+    }
+
+    &--failed {
+      color: #b42318;
     }
   }
 

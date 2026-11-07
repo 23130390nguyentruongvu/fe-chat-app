@@ -12,8 +12,6 @@ class WebsocketService {
     private ws: WebSocket | null;
     //Mỗi 1 sự kiện trả về server sẽ có các listener (callbacks) đăng kí nghe nó
     private listeners: Map<WsResponseEvent, Set<EventCallback<unknown>>>;
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-expect-error
     private isConnected: boolean;
     private readonly URL = 'wss://chat.longapp.io.vn/chat/chat';
 
@@ -71,10 +69,10 @@ class WebsocketService {
     }
 
     //hàm cho component gọi gửi request
-    public send<T>(requestEvent: WsRequestEvent, payload?: T) {
+    public send<T>(requestEvent: WsRequestEvent, payload?: T): boolean {
         if(!this.ws || this.ws.readyState !== WebSocket.OPEN) {
             console.error('Không thể gửi do websocket không mở hoặc null');
-            return;
+            return false;
         }
 
         const requestToServer: WsClientToServerRequest<T> = {
@@ -85,7 +83,13 @@ class WebsocketService {
             }
         }
 
-        this.ws.send(JSON.stringify(requestToServer));
+        try {
+            this.ws.send(JSON.stringify(requestToServer));
+            return true;
+        } catch (error) {
+            console.error('Không thể gửi request qua websocket:', error);
+            return false;
+        }
     }
 
     //hàm nghe response server trả về, trả về hàm hủy lắng nghe
