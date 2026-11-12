@@ -1,0 +1,25 @@
+import React from "react";
+import {BrowserRouter, Navigate, Route, Routes} from "react-router-dom";
+import Home from "../pages/Home.tsx";
+import {PublicRoute} from "./PublicRoute.tsx";
+import Login from "../pages/login.tsx";
+import {PATHS} from "./pathRoutes.ts";
+import {ProtectedRoute} from "./ProtectedRoute.tsx";
+
+export const AppRouter: React.FC = () => {
+    return (
+      <BrowserRouter>
+          <Routes>
+              <Route path="/" element={<Navigate to={PATHS.CHAT.ROOT} replace />} />
+
+              <Route element={<PublicRoute/>}>
+                  <Route path={PATHS.LOGIN} element={<Login/>} />
+              </Route>
+
+              <Route element={<ProtectedRoute/>}>
+                  <Route path={PATHS.CHAT.ROOT} element={<Home/>}/>
+              </Route>
+          </Routes>
+      </BrowserRouter>
+    );
+}
