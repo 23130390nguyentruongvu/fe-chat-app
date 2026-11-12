@@ -2,20 +2,18 @@ import './App.css'
 import {useWebsocketServiceSubscriber} from "./app/hooks.tsx";
 import {useEffect} from "react";
 import {wsService} from "./websocketService.ts";
-import Login from "./pages/login.tsx";
-import Home from "./pages/Home.tsx";
-import {useAppDispatch, useAppSelector} from "./app/hooks.tsx";
+import {useAppDispatch} from "./app/hooks.tsx";
 import {
   authFailed,
   reLoginStarted,
   KEY_RELOGIN_CODE,
   KEY_USER_NAME,
 } from "./slices/auth/authSlice.ts";
+import {AppRouter} from "./routers/AppRouter.tsx";
 
 function App() {
   useWebsocketServiceSubscriber();
   const dispatch = useAppDispatch();
-  const authStatus = useAppSelector((state) => state.auth.status);
 
   useEffect(() => {
     wsService.connect(() => {
@@ -34,9 +32,7 @@ function App() {
     });
   }, [dispatch]);
 
-  return (
-    authStatus === 'authenticated' ? <Home/> : <Login/>
-  )
+  return <AppRouter/>;
 }
 
 export default App
