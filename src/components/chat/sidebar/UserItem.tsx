@@ -1,5 +1,7 @@
 import type {SidebarConversation} from "../../../types/chat/chat.ts";
 import styles from "./styles/Sidebar.module.scss";
+import roomImg from "../../../assets/room.png";
+import userImg from "../../../assets/people.png";
 
 export default function UserOrRoomItem({userOrRoom}: {userOrRoom: SidebarConversation}) {
     return (
@@ -10,7 +12,7 @@ export default function UserOrRoomItem({userOrRoom}: {userOrRoom: SidebarConvers
             }`}>
             <div className={styles.avatarWrapper}>
                 <img
-                    src={userOrRoom.type === 1 ? "../../../assets/img/room.png" : "../../../assets/people/user.png" }
+                    src={userOrRoom.type === 1 ? roomImg : userImg }
                     alt={userOrRoom.name}
                     className={styles.avatar}/>
                 {userOrRoom.isOnline && <span className={styles.onlineIndicator} />}
