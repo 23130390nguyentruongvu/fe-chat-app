@@ -1,15 +1,9 @@
-export interface User {
-    id: number;
-    name: string;
-    avatar: string;
-    lastMessage: string;
-    lastMessageTime: string;
-    isOnline: boolean;
+import type { UserOrRoomData, ChatWithUserData } from '../websocket/payload';
+
+//Kế thưaf lại item được load về để hiện danh sách các user hoặc room tương ứng
+export interface SidebarConversation extends UserOrRoomData {
+    lastMessage?: string;
+    isOnline?: boolean;//dùng cho user type 0
 }
 
-export interface Message {
-    id: number;
-    senderId: number;
-    content: string;
-    time: string;
-}
+export type ChatMessage = ChatWithUserData;

@@ -1,17 +1,28 @@
-import type {User} from "../../../types/chat/chat.ts";
+import type {SidebarConversation} from "../../../types/chat/chat.ts";
 import styles from "./styles/Sidebar.module.scss";
-import UserItem from "./UserItem.tsx";
+import UserOrRoomItem from "./UserItem.tsx";
 
-export default function UserList({users}: {users: User[]}) {
+interface UserOrRoomListProps {
+    items: SidebarConversation[];
+    isLoading: boolean;
+    searchKeyword: string;
+}
+
+export default function UserOrRoomList({isLoading, items}: UserOrRoomListProps) {
     return (
         <div className={styles.userList}>
             <div className={styles.listHeading}>
-                <span>ALL MESSAGES</span>
+                <span>Số lượng tin nhắn: {items.length}</span>
             </div>
 
-            {users.map((user) => (
-                <UserItem user={user} />
-            ))}
+            {isLoading
+                ? (<p>Đang tải danh sách...</p>)
+                : items.length > 0
+                        ? (items.map((item) => (
+                                <UserOrRoomItem key={`${item.type}-${item.name}`} userOrRoom={item} />))
+                            )
+                        : (<p>Không tìm thấy cuộc trò chuyện nào.</p>)
+            }
         </div>
     );
 }
