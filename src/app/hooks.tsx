@@ -8,7 +8,8 @@ import {
     KEY_RELOGIN_CODE,
     KEY_USER_NAME,
 } from "../slices/auth/authSlice.ts";
-import type {LoginResponseData} from "../types/websocket/payload.ts";
+import type {LoginResponseData, UserOrRoomData} from "../types/websocket/payload.ts";
+import {setUserOrRoomList} from "../slices/home/sidebarSlice.ts";
 
 //Lấy ra dispatch đúng kiểu của app
 export const useAppDispatch = () => useDispatch<AppDispatch>();
@@ -20,6 +21,7 @@ export const useWebsocketServiceSubscriber = () => {
     const dispatch = useAppDispatch();
 
     useEffect(() => {
+        //Auth
         const handleSuccess = (reLoginCode: string) => {
             const userName = store.getState().auth.userName;
             if (!userName) {
@@ -61,9 +63,17 @@ export const useWebsocketServiceSubscriber = () => {
             },
         );
 
+        //Chat
+        const listenGetUserLst = wsService.listenResponseEvent<UserOrRoomData[]>("GET_USER_LIST", response => {
+            if(response.status === 'success') {
+                dispatch(setUserOrRoomList(response.data));
+            }
+        });
+
         return () => {
             loginUnsubscribe();
             reLoginUnsubscribe();
+            listenGetUserLst();
         };
     }, [dispatch]);
 };
