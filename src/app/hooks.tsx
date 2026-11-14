@@ -10,6 +10,7 @@ import {
 } from "../slices/auth/authSlice.ts";
 import type {LoginResponseData, UserOrRoomData} from "../types/websocket/payload.ts";
 import {setUserOrRoomList} from "../slices/home/sidebarSlice.ts";
+import {registrationFailed, registrationSucceeded} from "../slices/auth/authSlice.ts";
 
 //Lấy ra dispatch đúng kiểu của app
 export const useAppDispatch = () => useDispatch<AppDispatch>();
@@ -70,10 +71,23 @@ export const useWebsocketServiceSubscriber = () => {
             }
         });
 
+        const unsubscribeRegister = wsService.listenResponseEvent<string>(
+            'REGISTER',
+            (response) => {
+                if (response.status === 'success') {
+                    dispatch(registrationSucceeded(response.data));
+                    return;
+                }
+
+                dispatch(registrationFailed(response.mes));
+            }
+        );
+
         return () => {
             loginUnsubscribe();
             reLoginUnsubscribe();
             listenGetUserLst();
+            unsubscribeRegister();
         };
     }, [dispatch]);
 };

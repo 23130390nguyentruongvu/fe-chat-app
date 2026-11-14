@@ -32,6 +32,9 @@ export default function UserOrRoomList({isLoading, items}: UserOrRoomListProps) 
                             )
                         : (<p>Không tìm thấy cuộc trò chuyện nào.</p>)
             }
+            {users.map((user) => (
+                <UserItem key={user.id} user={user} />
+            ))}
         </div>
     );
 }

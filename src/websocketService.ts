@@ -19,8 +19,6 @@ class WebsocketService {
     private onOpenCallback?: () => void;
     //Mỗi 1 sự kiện trả về server sẽ có các listener (callbacks) đăng kí nghe nó
     private listeners: Map<WsResponseEvent, Set<EventCallback<unknown>>>;
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-expect-error
     private isConnected: boolean;
     private readonly URL = 'wss://chat.longapp.io.vn/chat/chat';
 

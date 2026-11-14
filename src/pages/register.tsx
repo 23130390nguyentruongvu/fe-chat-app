@@ -1,41 +1,127 @@
-import { useState } from "react";
-import '../styles/register.scss';
-import * as React from "react";
+import {useEffect, useRef} from "react";
+import type {FormEvent} from "react";
+import {useNavigate} from "react-router-dom";
+import {useAppDispatch, useAppSelector} from "../app/hooks.tsx";
+import {
+    clearRegistrationMessage,
+    registrationFailed,
+    registrationStarted,
+} from "../slices/auth/authSlice.ts";
+import {wsService} from "../websocketService.ts";
+import type {RegisterPayload} from "../types/websocket/payload.ts";
+import {PATHS} from "../routers/pathRoutes.ts";
+import "../styles/register.scss";
 
-function Register() {
-    const [username, setUsername] = useState<string>('');
-    const [email, setEmail] = useState<string>('');
-    const [password, setPassword] = useState<string>('');
-    const [confirmPassword, setConfirmPassword] = useState<string>('');
+export default function Register() {
+    const dispatch = useAppDispatch();
+    const navigate = useNavigate();
+    const registrationStatus = useAppSelector((state) => state.auth.registrationStatus);
+    const registrationMessage = useAppSelector((state) => state.auth.registrationMessage);
+    const formRef = useRef<HTMLFormElement>(null);
 
-    const handleSubmit = (e: React.SubmitEvent) => {
-        e.preventDefault();
+    useEffect(() => {
+        if (registrationStatus === 'succeeded') {
+            formRef.current?.reset();
+        }
+    }, [registrationStatus]);
 
-        if (password !== confirmPassword) {
-            alert("Mật khẩu xác nhận không trùng khớp!");
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        if (registrationStatus === 'pending') {
             return;
         }
 
-        console.log('Register with:', { username, email, password });
-        alert("Đăng ký tài khoản thành công!");
+        const formData = new FormData(event.currentTarget);
+        const user = String(formData.get('username') ?? '').trim();
+        const pass = String(formData.get('password') ?? '');
+        const confirmPassword = String(formData.get('confirmPassword') ?? '');
 
+        if (pass !== confirmPassword) {
+            dispatch(registrationFailed('Mật khẩu xác nhận không khớp.'));
+            return;
+        }
+
+        const payload: RegisterPayload = {user, pass};
+        dispatch(registrationStarted());
+
+        if (!wsService.send('REGISTER', payload)) {
+            dispatch(registrationFailed('Không thể kết nối máy chủ. Vui lòng thử lại.'));
+        }
     };
 
     return (
         <div className="register-wrapper">
-            <div className="register-container">
-                <h2>ĐĂNG KÝ</h2>
-                <form onSubmit={handleSubmit}>
-                    <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Tên hiển thị" required/>
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Nhập email" required/>
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Nhập mật khẩu" required/>
-                    <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Xác nhận mật khẩu" required/>
-                    <button type="submit">Đăng ký</button>
+            <section className="register-container" aria-labelledby="register-title">
+                <div className="register-intro">
+                    <h1 id="register-title">Đăng ký</h1>
+                    <p>Tạo tài khoản để bắt đầu trò chuyện với mọi người.</p>
+                </div>
+
+                <form ref={formRef} onSubmit={handleSubmit}>
+                    <div className="register-field">
+                        <label htmlFor="register-username">Tên người dùng</label>
+                        <input
+                            id="register-username"
+                            name="username"
+                            type="text"
+                            autoComplete="username"
+                            placeholder="Nhập username (a-z, 0-9, _)"
+                            pattern="[A-Za-z0-9_]+"
+                            title="Chỉ dùng chữ cái không dấu, chữ số và dấu gạch dưới."
+                            required
+                            disabled={registrationStatus === 'pending'}
+                            onChange={() => dispatch(clearRegistrationMessage())}
+                        />
+                    </div>
+                    <div className="register-field">
+                        <label htmlFor="register-password">Mật khẩu</label>
+                        <input
+                            id="register-password"
+                            name="password"
+                            type="password"
+                            autoComplete="new-password"
+                            placeholder="Nhập mật khẩu"
+                            required
+                            disabled={registrationStatus === 'pending'}
+                            onChange={() => dispatch(clearRegistrationMessage())}
+                        />
+                    </div>
+                    <div className="register-field">
+                        <label htmlFor="register-confirm-password">Xác nhận mật khẩu</label>
+                        <input
+                            id="register-confirm-password"
+                            name="confirmPassword"
+                            type="password"
+                            autoComplete="new-password"
+                            placeholder="Nhập lại mật khẩu"
+                            required
+                            disabled={registrationStatus === 'pending'}
+                            onChange={() => dispatch(clearRegistrationMessage())}
+                        />
+                    </div>
+
+                    <button type="submit" disabled={registrationStatus === 'pending'}>
+                        {registrationStatus === 'pending' ? 'Đang đăng ký...' : 'Đăng ký tài khoản'}
+                    </button>
                 </form>
-                <p className="login-text">Đã có tài khoản? Đăng nhập</p>
-            </div>
+
+                {registrationMessage && (
+                    <p
+                        className={`register-message register-message--${registrationStatus}`}
+                        role={registrationStatus === 'failed' ? 'alert' : 'status'}
+                    >
+                        {registrationMessage}
+                    </p>
+                )}
+
+                <p className="login-text">
+                    Đã có tài khoản?{" "}
+                    <button type="button" onClick={() => navigate(PATHS.LOGIN)}>
+                        Đăng nhập
+                    </button>
+                </p>
+            </section>
         </div>
     );
 }
-
-export default Register;
