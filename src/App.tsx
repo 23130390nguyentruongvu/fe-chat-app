@@ -10,6 +10,7 @@ import {
     KEY_USER_NAME,
 } from "./slices/auth/authSlice.ts";
 import {AppRouter} from "./routers/AppRouter.tsx";
+import { WS_REQUEST_EVENTS } from "./types/websocket/requestResponse.ts";
 
 function App() {
     useWebsocketServiceSubscriber();
@@ -23,7 +24,7 @@ function App() {
 
             if (userName && code) {
                 dispatch(reLoginStarted());
-                if (!wsService.send('RE_LOGIN', {user: userName, code})) {
+                if (!wsService.send(WS_REQUEST_EVENTS.RE_LOGIN, {user: userName, code})) {
                     sessionStorage.removeItem(KEY_USER_NAME);
                     sessionStorage.removeItem(KEY_RELOGIN_CODE);
                     dispatch(authFailed('Không thể khôi phục phiên đăng nhập. Vui lòng đăng nhập lại.'));

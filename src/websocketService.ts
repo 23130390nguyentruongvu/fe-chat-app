@@ -4,6 +4,7 @@ import type {
     WsResponse,
     WsResponseEvent
 } from "./types/websocket/requestResponse.ts";
+import { WS_ACTION } from "./types/websocket/requestResponse.ts";
 
 const RECONNECT_WINDOW_MS = 2 * 60 * 60 * 1000;
 
@@ -45,13 +46,15 @@ class WebsocketService {
         if (onOpen) {
             this.onOpenCallback = onOpen;
         }
-        if (this.ws
-            && (this.ws.readyState === WebSocket.OPEN
-                || this.ws.readyState === WebSocket.CONNECTING)
-        ) {
-            return;
+        if (this.ws){
+            if(this.ws.readyState===WebSocket.OPEN){
+                onOpen?.();
+                return;
+            }
+            if(this.ws.readyState===WebSocket.CONNECTING){
+                return;
+            }
         }
-
         this.shouldReconnect = true;
         this.reconnectStartedAt = null;
         this.reconnectDelay = 1000;
@@ -110,7 +113,7 @@ class WebsocketService {
         }
 
         const requestToServer: WsClientToServerRequest<T> = {
-            action: "onchat",
+            action: WS_ACTION,
             data: {
                 event: requestEvent,
                 data: payload

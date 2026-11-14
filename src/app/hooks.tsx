@@ -10,6 +10,7 @@ import {
 } from "../slices/auth/authSlice.ts";
 import type {LoginResponseData, UserOrRoomData} from "../types/websocket/payload.ts";
 import {setUserOrRoomList} from "../slices/home/sidebarSlice.ts";
+import { WS_RESPONSE_EVENTS, WS_RESPONSE_STATUS } from "../types/websocket/requestResponse.ts";
 
 //Lấy ra dispatch đúng kiểu của app
 export const useAppDispatch = () => useDispatch<AppDispatch>();
@@ -37,9 +38,9 @@ export const useWebsocketServiceSubscriber = () => {
         };
 
         const loginUnsubscribe = wsService.listenResponseEvent<LoginResponseData>(
-            'LOGIN',
+            WS_RESPONSE_EVENTS.LOGIN,
             (response) => {
-                if (response.status === 'success') {
+                if (response.status === WS_RESPONSE_STATUS.SUCCESS) {
                     handleSuccess(response.data.RE_LOGIN_CODE);
                     return;
                 }
@@ -50,9 +51,9 @@ export const useWebsocketServiceSubscriber = () => {
             },
         );
         const reLoginUnsubscribe = wsService.listenResponseEvent<LoginResponseData>(
-            'RE_LOGIN',
+            WS_RESPONSE_EVENTS.RE_LOGIN,
             (response) => {
-                if (response.status === 'success') {
+                if (response.status === WS_RESPONSE_STATUS.SUCCESS) {
                     handleSuccess(response.data.RE_LOGIN_CODE);
                     return;
                 }
@@ -64,11 +65,14 @@ export const useWebsocketServiceSubscriber = () => {
         );
 
         //Chat
-        const listenGetUserLst = wsService.listenResponseEvent<UserOrRoomData[]>("GET_USER_LIST", response => {
-            if(response.status === 'success') {
-                dispatch(setUserOrRoomList(response.data));
+        const listenGetUserLst = wsService.listenResponseEvent<UserOrRoomData[]>(
+            WS_RESPONSE_EVENTS.GET_USER_LIST,
+            response => {
+                if (response.status === WS_RESPONSE_STATUS.SUCCESS) {
+                    dispatch(setUserOrRoomList(response.data));
+                }
             }
-        });
+        );
 
         return () => {
             loginUnsubscribe();
