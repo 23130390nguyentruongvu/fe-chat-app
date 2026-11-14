@@ -1,0 +1,164 @@
+@use '../../../styles/variables' as *;
+
+.header {
+  width: 100%;
+  min-height: 76px;
+  background: #ffffff;
+  border-bottom: 1px solid #dfe3e8;
+  box-shadow: 0 2px 6px rgba(34, 48, 73, 0.18);
+}
+
+.headerContent {
+  width: min(100% - 40px, 1170px);
+  min-height: 76px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brandGroup,
+.accountGroup,
+.account,
+.status,
+.logoutButton {
+  display: flex;
+  align-items: center;
+}
+
+.brandGroup {
+  gap: 16px;
+}
+
+.brand {
+  margin: 0;
+  color: #176f81;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.status {
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.statusOnline {
+  background: #e2f8ee;
+  color: #19784f;
+}
+
+.statusOffline {
+  background: #f3e8e8;
+  color: #a53d43;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #24b47e;
+}
+
+.statusOffline .statusDot {
+  background: #c64b54;
+}
+
+.accountGroup {
+  gap: 16px;
+}
+
+.account {
+  gap: 7px;
+  color: #126d7f;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.accountIcon {
+  width: 19px;
+  height: 19px;
+  display: inline-flex;
+
+  svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+}
+
+.logoutButton {
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 17px;
+  border: none;
+  border-radius: 6px;
+  background: #d83a4b;
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+
+  svg {
+    width: 17px;
+    height: 17px;
+    fill: currentColor;
+  }
+
+  &:hover {
+    background: #bd2f40;
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba(216, 58, 75, 0.25);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 640px) {
+  .headerContent {
+    width: min(100% - 28px, 1170px);
+    gap: 12px;
+  }
+
+  .brandGroup {
+    gap: 9px;
+  }
+
+  .brand {
+    font-size: 19px;
+  }
+
+  .status {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .accountGroup {
+    gap: 8px;
+  }
+
+  .username {
+    display: none;
+  }
+
+  .logoutButton {
+    padding: 0 11px;
+    font-size: 0;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}

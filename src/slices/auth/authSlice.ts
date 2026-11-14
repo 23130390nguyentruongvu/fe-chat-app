@@ -12,11 +12,15 @@ export const AUTH_STATUS = {
 
 export type AuthStatus = (typeof AUTH_STATUS)[keyof typeof AUTH_STATUS];
 
+type RegistrationStatus = 'idle' | 'pending' | 'succeeded' | 'failed';
+
 interface AuthState {
     userName: string | null;
     reLoginCode: string | null;
     status: AuthStatus;
     error: string | null;
+    registrationStatus: RegistrationStatus;
+    registrationMessage: string | null;
 }
 
 const savedUserName = sessionStorage.getItem(KEY_USER_NAME);
@@ -27,6 +31,8 @@ const authStateInit: AuthState = {
     reLoginCode: savedReLoginCode,
     status: savedUserName && savedReLoginCode ? AUTH_STATUS.RESTORING : AUTH_STATUS.IDLE,
     error: null,
+    registrationStatus: 'idle',
+    registrationMessage: null,
 };
 
 const authSlice = createSlice({
@@ -54,8 +60,35 @@ const authSlice = createSlice({
             state.status = AUTH_STATUS.IDLE;
             state.error = action.payload;
         },
-    }
+        registrationStarted(state) {
+            state.registrationStatus = 'pending';
+            state.registrationMessage = null;
+        },
+        registrationSucceeded(state, action: PayloadAction<string>) {
+            state.registrationStatus = 'succeeded';
+            state.registrationMessage = action.payload;
+        },
+        registrationFailed(state, action: PayloadAction<string>) {
+            state.registrationStatus = 'failed';
+            state.registrationMessage = action.payload;
+        },
+        clearRegistrationMessage(state) {
+            if (state.registrationStatus !== 'pending') {
+                state.registrationStatus = 'idle';
+                state.registrationMessage = null;
+            }
+        },
+    },
 });
 
-export const {loginStarted, reLoginStarted, authSucceeded, authFailed} = authSlice.actions;
+export const {
+    loginStarted,
+    reLoginStarted,
+    authSucceeded,
+    authFailed,
+    registrationStarted,
+    registrationSucceeded,
+    registrationFailed,
+    clearRegistrationMessage,
+} = authSlice.actions;
 export const authSliceReducer = authSlice.reducer;

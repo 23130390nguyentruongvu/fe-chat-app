@@ -20,13 +20,9 @@ class WebsocketService {
     private onOpenCallback?: () => void;
     //Mỗi 1 sự kiện trả về server sẽ có các listener (callbacks) đăng kí nghe nó
     private listeners: Map<WsResponseEvent, Set<EventCallback<unknown>>>;
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-expect-error
-    private isConnected: boolean;
     private readonly URL = 'wss://chat.longapp.io.vn/chat/chat';
 
     private constructor() {
-        this.isConnected = false;
         this.ws = null;
         this.reconnectTimeout = null;
         this.reconnectStartedAt = null;
@@ -70,7 +66,6 @@ class WebsocketService {
         const connection = this.ws;
         this.ws.onopen = () => {
             if (this.ws !== connection) return;
-            this.isConnected = true;
             this.reconnectStartedAt = null;
             this.reconnectDelay = 1000;
             this.onOpenCallback?.();
@@ -95,7 +90,6 @@ class WebsocketService {
         this.ws.onclose = () => {
             if (this.ws !== connection) return;
             console.error('Closed websocket');
-            this.isConnected = false;
             this.ws = null;
             this.scheduleReconnect();
         };
@@ -192,7 +186,6 @@ class WebsocketService {
         if (this.ws) {
             const connection = this.ws;
             this.ws = null;
-            this.isConnected = false;
             connection.close();
         }
     }
