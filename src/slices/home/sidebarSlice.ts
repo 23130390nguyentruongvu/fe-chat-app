@@ -36,6 +36,7 @@ const sidebarSlice = createSlice({
         setSidebarFilter: (state, action: PayloadAction<SidebarFilter>) => {
             state.sidebarFilter = action.payload;
         },
+        resetSidebar: () => initialState,
         updateConversationRealtime: (state, action: PayloadAction<SidebarConversation>) => {
             const index = state.items.findIndex(
                 (i) => i.name === action.payload.name && i.type === action.payload.type
@@ -70,6 +71,7 @@ export const {
     setUserOrRoomList,
     setSearchKeyword,
     setSidebarFilter,
+    resetSidebar,
     updateConversationRealtime,
     updateUserOnlineStatus,
 } = sidebarSlice.actions;

@@ -4,6 +4,7 @@ import type {
     WsResponse,
     WsResponseEvent
 } from "./types/websocket/requestResponse.ts";
+import { WS_ACTION } from "./types/websocket/requestResponse.ts";
 
 const RECONNECT_WINDOW_MS = 2 * 60 * 60 * 1000;
 
@@ -19,11 +20,9 @@ class WebsocketService {
     private onOpenCallback?: () => void;
     //Mỗi 1 sự kiện trả về server sẽ có các listener (callbacks) đăng kí nghe nó
     private listeners: Map<WsResponseEvent, Set<EventCallback<unknown>>>;
-    private isConnected: boolean;
     private readonly URL = 'wss://chat.longapp.io.vn/chat/chat';
 
     private constructor() {
-        this.isConnected = false;
         this.ws = null;
         this.reconnectTimeout = null;
         this.reconnectStartedAt = null;
@@ -43,13 +42,15 @@ class WebsocketService {
         if (onOpen) {
             this.onOpenCallback = onOpen;
         }
-        if (this.ws
-            && (this.ws.readyState === WebSocket.OPEN
-                || this.ws.readyState === WebSocket.CONNECTING)
-        ) {
-            return;
+        if (this.ws){
+            if(this.ws.readyState===WebSocket.OPEN){
+                onOpen?.();
+                return;
+            }
+            if(this.ws.readyState===WebSocket.CONNECTING){
+                return;
+            }
         }
-
         this.shouldReconnect = true;
         this.reconnectStartedAt = null;
         this.reconnectDelay = 1000;
@@ -65,7 +66,6 @@ class WebsocketService {
         const connection = this.ws;
         this.ws.onopen = () => {
             if (this.ws !== connection) return;
-            this.isConnected = true;
             this.reconnectStartedAt = null;
             this.reconnectDelay = 1000;
             this.onOpenCallback?.();
@@ -90,7 +90,6 @@ class WebsocketService {
         this.ws.onclose = () => {
             if (this.ws !== connection) return;
             console.error('Closed websocket');
-            this.isConnected = false;
             this.ws = null;
             this.scheduleReconnect();
         };
@@ -108,7 +107,7 @@ class WebsocketService {
         }
 
         const requestToServer: WsClientToServerRequest<T> = {
-            action: "onchat",
+            action: WS_ACTION,
             data: {
                 event: requestEvent,
                 data: payload
@@ -187,7 +186,6 @@ class WebsocketService {
         if (this.ws) {
             const connection = this.ws;
             this.ws = null;
-            this.isConnected = false;
             connection.close();
         }
     }

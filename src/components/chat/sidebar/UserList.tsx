@@ -4,6 +4,7 @@ import UserOrRoomItem from "./UserItem.tsx";
 import {useEffect} from "react";
 import {useDispatch} from "react-redux";
 import {wsService} from "../../../websocketService.ts";
+import { WS_REQUEST_EVENTS } from "../../../types/websocket/requestResponse.ts";
 
 interface UserOrRoomListProps {
     items: SidebarConversation[];
@@ -15,7 +16,7 @@ export default function UserOrRoomList({isLoading, items}: UserOrRoomListProps) 
     const dispatch = useDispatch();
 
     useEffect(() => {
-        wsService.send("GET_USER_LIST", {});
+        wsService.send(WS_REQUEST_EVENTS.GET_USER_LIST, {});
     }, [dispatch]);
 
     return (
@@ -32,9 +33,6 @@ export default function UserOrRoomList({isLoading, items}: UserOrRoomListProps) 
                             )
                         : (<p>Không tìm thấy cuộc trò chuyện nào.</p>)
             }
-            {users.map((user) => (
-                <UserItem key={user.id} user={user} />
-            ))}
         </div>
     );
 }

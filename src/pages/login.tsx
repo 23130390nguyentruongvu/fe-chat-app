@@ -4,8 +4,9 @@ import '../styles/login.scss';
 import Loading from "../components/common/Loading.tsx";
 import {useAppDispatch, useAppSelector} from "../app/hooks.tsx";
 import {wsService} from "../websocketService.ts";
-import {authFailed, KEY_RELOGIN_CODE, KEY_USER_NAME, loginStarted,} from "../slices/auth/authSlice.ts";
+import {authFailed, AUTH_STATUS, KEY_RELOGIN_CODE, KEY_USER_NAME, loginStarted,} from "../slices/auth/authSlice.ts";
 import {PATHS} from "../routers/pathRoutes.ts";
+import { WS_REQUEST_EVENTS } from "../types/websocket/requestResponse.ts";
 
 function Login(){
     const [username, setUsername] = useState<string>('');
@@ -13,7 +14,7 @@ function Login(){
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const {status, error} = useAppSelector((state) => state.auth);
-    const isLoading = status === 'loading' || status === 'restoring';
+    const isLoading = status === AUTH_STATUS.LOADING || status === AUTH_STATUS.RESTORING;
 
     const handleSubmit = (e: SubmitEvent) => {
         e.preventDefault();
@@ -24,7 +25,7 @@ function Login(){
         }
 
         dispatch(loginStarted(normalUsername));
-        if (!wsService.send('LOGIN', {user: normalUsername, pass: password})) {
+        if (!wsService.send(WS_REQUEST_EVENTS.LOGIN, {user: normalUsername, pass: password})) {
             sessionStorage.removeItem(KEY_USER_NAME);
             sessionStorage.removeItem(KEY_RELOGIN_CODE);
             dispatch(authFailed('Không thể gửi yêu cầu đăng nhập. Vui lòng kiểm tra kết nối.'));
@@ -33,7 +34,7 @@ function Login(){
     return(
         <div className="login-wrapper">
             {isLoading && (
-                <Loading message={status === 'restoring' ? 'Đang khôi phục phiên đăng nhập...' : 'Đang đăng nhập...'} />)}
+                <Loading message={status === AUTH_STATUS.RESTORING ? 'Đang khôi phục phiên đăng nhập...' : 'Đang đăng nhập...'} />)}
             <div className="login-container">
                 <h2>ĐĂNG NHẬP</h2>
                 <form onSubmit={handleSubmit} aria-busy={isLoading}>
@@ -42,7 +43,7 @@ function Login(){
                     <p className="forgot-password">Quên mật khẩu</p>
                     {error && <p className="login-error" role="alert">{error}</p>}
                     <button type={"submit"} disabled={isLoading}>
-                        {status === 'restoring' ? 'Đang khôi phục phiên...' : isLoading ? 'Đang đăng nhập...' : 'Đăng nhập'}
+                        {status === AUTH_STATUS.RESTORING ? 'Đang khôi phục phiên...' : isLoading ? 'Đang đăng nhập...' : 'Đăng nhập'}
                     </button>
                 </form>
                 <p className="register">

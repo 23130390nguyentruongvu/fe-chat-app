@@ -3,12 +3,21 @@ import {createSlice, type PayloadAction} from "@reduxjs/toolkit";
 export const KEY_USER_NAME = "AUTH_KEY_USER_NAME";
 export const KEY_RELOGIN_CODE = "AUTH_KEY_RELOGIN_CODE";
 
+export const AUTH_STATUS = {
+    IDLE: 'idle',
+    LOADING: 'loading',
+    RESTORING: 'restoring',
+    AUTHENTICATED: 'authenticated',
+} as const;
+
+export type AuthStatus = (typeof AUTH_STATUS)[keyof typeof AUTH_STATUS];
+
 type RegistrationStatus = 'idle' | 'pending' | 'succeeded' | 'failed';
 
 interface AuthState {
     userName: string | null;
     reLoginCode: string | null;
-    status: 'idle' | 'loading' | 'restoring' | 'authenticated';
+    status: AuthStatus;
     error: string | null;
     registrationStatus: RegistrationStatus;
     registrationMessage: string | null;
@@ -20,7 +29,7 @@ const savedReLoginCode = sessionStorage.getItem(KEY_RELOGIN_CODE);
 const authStateInit: AuthState = {
     userName: savedUserName,
     reLoginCode: savedReLoginCode,
-    status: savedUserName && savedReLoginCode ? 'restoring' : 'idle',
+    status: savedUserName && savedReLoginCode ? AUTH_STATUS.RESTORING : AUTH_STATUS.IDLE,
     error: null,
     registrationStatus: 'idle',
     registrationMessage: null,
@@ -32,24 +41,30 @@ const authSlice = createSlice({
     reducers: {
         loginStarted(state, action: PayloadAction<string>) {
             state.userName = action.payload;
-            state.status = 'loading';
+            state.status = AUTH_STATUS.LOADING;
             state.error = null;
         },
         reLoginStarted(state) {
-            state.status = 'restoring';
+            state.status = AUTH_STATUS.RESTORING;
             state.error = null;
         },
         authSucceeded(state, action: PayloadAction<{userName: string; reLoginCode: string}>) {
             state.userName = action.payload.userName;
             state.reLoginCode = action.payload.reLoginCode;
-            state.status = 'authenticated';
+            state.status = AUTH_STATUS.AUTHENTICATED;
             state.error = null;
         },
         authFailed(state, action: PayloadAction<string>) {
             state.userName = null;
             state.reLoginCode = null;
-            state.status = 'idle';
+            state.status = AUTH_STATUS.IDLE;
             state.error = action.payload;
+        },
+        authLoggedOut(state) {
+            state.userName = null;
+            state.reLoginCode = null;
+            state.status = AUTH_STATUS.IDLE;
+            state.error = null;
         },
         registrationStarted(state) {
             state.registrationStatus = 'pending';
@@ -77,6 +92,7 @@ export const {
     reLoginStarted,
     authSucceeded,
     authFailed,
+    authLoggedOut,
     registrationStarted,
     registrationSucceeded,
     registrationFailed,
