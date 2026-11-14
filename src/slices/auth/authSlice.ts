@@ -60,6 +60,12 @@ const authSlice = createSlice({
             state.status = AUTH_STATUS.IDLE;
             state.error = action.payload;
         },
+        authLoggedOut(state) {
+            state.userName = null;
+            state.reLoginCode = null;
+            state.status = AUTH_STATUS.IDLE;
+            state.error = null;
+        },
         registrationStarted(state) {
             state.registrationStatus = 'pending';
             state.registrationMessage = null;
@@ -86,6 +92,7 @@ export const {
     reLoginStarted,
     authSucceeded,
     authFailed,
+    authLoggedOut,
     registrationStarted,
     registrationSucceeded,
     registrationFailed,

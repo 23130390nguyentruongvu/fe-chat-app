@@ -91,11 +91,21 @@ export const useWebsocketServiceSubscriber = () => {
             }
         );
 
+        const unsubscribeLogout = wsService.listenResponseEvent<unknown>(
+            WS_RESPONSE_EVENTS.LOGOUT,
+            (response) => {
+                if (response.status === WS_RESPONSE_STATUS.ERROR) {
+                    console.error('Đăng xuất thất bại:', response.mes);
+                }
+            }
+        );
+
         return () => {
             loginUnsubscribe();
             reLoginUnsubscribe();
             listenGetUserLst();
             unsubscribeRegister();
+            unsubscribeLogout();
         };
     }, [dispatch]);
 };
