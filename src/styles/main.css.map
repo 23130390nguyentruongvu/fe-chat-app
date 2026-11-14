@@ -1,1 +1,1 @@
-{"version":3,"sourceRoot":"","sources":[],"names":[],"mappings":"","file":"main.css"}
+{"version":3,"sourceRoot":"","sources":["main.scss","_variables.scss"],"names":[],"mappings":"AAGA;EACE;;;AAGF;EACE;EACA;EACA;EACA;EACA,kBCXe;EDYf;EACA;;;AAGF;EACE;EACA;EACA;EACA;EACA,kBCrBe","file":"main.css"}

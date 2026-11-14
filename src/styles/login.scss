@@ -1,5 +1,5 @@
-@import 'variables';
-@import 'mixins';
+@use 'variables' as *;
+@use 'mixins' as *;
 
 .login-wrapper {
   display: flex;
@@ -77,6 +77,15 @@
       &:hover {
         background-color: $color-primary-hover;
       }
+      &:disabled {
+        cursor: wait;
+        opacity: 0.7;
+      }
+    }
+    .login-error {
+      margin: 0;
+      color: #ff8f9a;
+      font-size: 13px;
     }
   }
   .register {

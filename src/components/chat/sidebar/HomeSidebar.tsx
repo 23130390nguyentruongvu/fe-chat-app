@@ -1,20 +1,20 @@
 import styles from "./styles/Sidebar.module.scss";
 import {useAppSelector} from "../../../app/hooks.tsx";
-import {SearchUser} from "./SearchUser.tsx";
-import UserList from "./UserList.tsx";
+import {SearchUserOrRoom} from "./SearchUser.tsx";
+import UserOrRoomList from "./UserList.tsx";
 
 export default function HomeSidebar() {
     const users = useAppSelector(
-        (state) => state.sidebarHome.users
+        (state) => state.sidebarHome.items
     );
 
     return (
         <aside className={styles.sidebar} aria-label="Danh sách hội thoại">
             <SidebarHeader/>
 
-            <SearchUser/>
+            <SearchUserOrRoom/>
 
-            <UserList users={users}/>
+            <UserOrRoomList items={users} isLoading={false} searchKeyword={""}/>
         </aside>
     );
 }

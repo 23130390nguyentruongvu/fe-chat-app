@@ -3,7 +3,7 @@ import styles from "./styles/Sidebar.module.scss";
 import * as React from "react";
 import {setSearchKeyword} from "../../../slices/home/sidebarSlice.ts";
 
-export function SearchUser() {
+export function SearchUserOrRoom() {
     const dispatch = useAppDispatch();
     const searchKeyWord = useAppSelector(state => state.sidebarHome.searchKeyword);
 
@@ -22,7 +22,7 @@ export function SearchUser() {
             <input
                 type="text"
                 className={styles.searchInput}
-                placeholder="Tìm kiếm tên người dùng"
+                placeholder="Tìm kiếm..."
                 value={searchKeyWord}
                 onChange={handleSearchChange}/>
 

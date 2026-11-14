@@ -1,84 +1,77 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type {User} from "../../types/chat/chat.ts";
+import {createSlice, type PayloadAction} from '@reduxjs/toolkit';
+import type {SidebarConversation} from "../../types/chat/chat.ts";
+import type {UserOrRoomData} from "../../types/websocket/payload.ts";
 
-//tmp
-const initialUsers: User[] = [
-    {
-        id: 2,
-        name: 'Nguyen Van B',
-        avatar: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQx6tdiO9XvvI31nVS0GkHqNMW4MXXOTA03sHXlMBai-x35PJmho6bLZE8&s=10',
-        lastMessage: 'Hey! How are you?',
-        lastMessageTime: '10:30',
-        isOnline: true,
-    },
-    {
-        id: 3,
-        name: 'Tran Thi C',
-        avatar: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTH-GFpkEo58b4Hxsm5GZoxEb4HPOR-1YrxSessert0Nz9A8UdecXOQyEq6&s=10',
-        lastMessage: 'See you tomorrow!',
-        lastMessageTime: '09:45',
-        isOnline: true,
-    },
-    {
-        id: 4,
-        name: 'Le Van D',
-        avatar: 'https://ila.edu.vn/wp-content/uploads/2025/05/phim-hoat-hinh-doraemon-1.jpg',
-        lastMessage: 'Thank you so much.',
-        lastMessageTime: 'Yesterday',
-        isOnline: false,
-    },
-    {
-        id: 5,
-        name: 'FireChat Bot',
-        avatar: 'https://images2.thanhnien.vn/528068263637045248/2026/5/26/d1-1779783232179444687447.png',
-        lastMessage: 'How can I help you?',
-        lastMessageTime: 'Yesterday',
-        isOnline: true,
-    },
-];
+export type SidebarFilter = 'ALL' | 'PEOPLE' | 'ROOM';
 
 //State của sidebar trong home
 interface SidebarState {
-    users: User[];
+    items: SidebarConversation[];
     searchKeyword: string;
-    selectedUserId: number | null;
+    sidebarFilter: SidebarFilter;
+    isLoading: boolean;
 }
 
 const initialState: SidebarState = {
-    users: initialUsers,
+    items: [],
     searchKeyword: '',
-    selectedUserId: null,
+    sidebarFilter: 'ALL',
+    isLoading: false,
 };
 
 const sidebarSlice = createSlice({
     name: 'sidebarHome',
     initialState,
     reducers: {
-        //Reducer tìm kiếm
-        setSearchKeyword: (state, action: PayloadAction<string>) => {
+        setSidebarLoading: (state, action: PayloadAction<boolean>) => {
+            state.isLoading = action.payload;
+        },
+        setSearchKeyword:(state, action: PayloadAction<string>) => {
             state.searchKeyword = action.payload;
         },
-
-        //Người dùng đang được chọn hiện tại
-        selectUser: (state, action: PayloadAction<number>) => {
-            state.selectedUserId = action.payload;
+        setUserOrRoomList:(state, action: PayloadAction<UserOrRoomData[]>) => {
+            state.items = action.payload;
+            state.isLoading = false;
         },
-
-        clearSelectedUser: (state) => {
-            state.selectedUserId = null;
+        setSidebarFilter: (state, action: PayloadAction<SidebarFilter>) => {
+            state.sidebarFilter = action.payload;
         },
-
-        setUsers: (state, action: PayloadAction<User[]>) => {
-            state.users = action.payload;
+        updateConversationRealtime: (state, action: PayloadAction<SidebarConversation>) => {
+            const index = state.items.findIndex(
+                (i) => i.name === action.payload.name && i.type === action.payload.type
+            );
+            //Nếu là tin mới thì chèn vào index đầu
+            if(index === -1) {
+                state.items.unshift(action.payload);
+            }else {
+                //giữ lại cácgia tri cu cua sidebar conversation
+                const updated = {...state.items[index], ...action.payload};
+                state.items.splice(index, 1);//caat no di
+                state.items.unshift(updated);//chen no len
+            }
         },
+        updateUserOnlineStatus: (state, action: PayloadAction<{
+            name: string;
+            isOnline?: boolean;
+        }>) => {
+            const index = state.items.findIndex(
+                (i) => i.name === action.payload.name && i.type === 0
+            );
+
+            if(index !== -1) {
+                state.items[index].isOnline = action.payload.isOnline;
+            }
+        }
     },
 });
 
 export const {
+    setSidebarLoading,
+    setUserOrRoomList,
     setSearchKeyword,
-    selectUser,
-    clearSelectedUser,
-    setUsers,
+    setSidebarFilter,
+    updateConversationRealtime,
+    updateUserOnlineStatus,
 } = sidebarSlice.actions;
 
 export const sidebarHomeReducer = sidebarSlice.reducer;
