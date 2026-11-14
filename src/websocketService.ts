@@ -102,10 +102,8 @@ class WebsocketService {
 
     //hàm cho component gọi gửi request
     public send<T>(requestEvent: WsRequestEvent, payload?: T): boolean {
-    public send<T>(requestEvent: WsRequestEvent, payload?: T): boolean {
         if(!this.ws || this.ws.readyState !== WebSocket.OPEN) {
             console.error('Không thể gửi do websocket không mở hoặc null');
-            return false;
             return false;
         }
 
@@ -153,13 +151,6 @@ class WebsocketService {
             }
             this.openConnection();
         }, delay);
-        try {
-            this.ws.send(JSON.stringify(requestToServer));
-            return true;
-        } catch (error) {
-            console.error('Không thể gửi request qua websocket:', error);
-            return false;
-        }
     }
 
     //hàm nghe response server trả về, trả về hàm hủy lắng nghe

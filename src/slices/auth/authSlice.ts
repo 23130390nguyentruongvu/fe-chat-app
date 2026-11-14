@@ -1,5 +1,4 @@
 import {createSlice, type PayloadAction} from "@reduxjs/toolkit";
-import {createSlice, type PayloadAction} from "@reduxjs/toolkit";
 
 export const KEY_USER_NAME = "AUTH_KEY_USER_NAME";
 export const KEY_RELOGIN_CODE = "AUTH_KEY_RELOGIN_CODE";
@@ -23,8 +22,6 @@ const authStateInit: AuthState = {
     reLoginCode: savedReLoginCode,
     status: savedUserName && savedReLoginCode ? 'restoring' : 'idle',
     error: null,
-    userName: sessionStorage.getItem(KEY_USER_NAME),
-    reLoginCode: sessionStorage.getItem(KEY_RELOGIN_CODE),
     registrationStatus: 'idle',
     registrationMessage: null,
 };
@@ -54,10 +51,6 @@ const authSlice = createSlice({
             state.status = 'idle';
             state.error = action.payload;
         },
-    }
-});
-
-export const {loginStarted, reLoginStarted, authSucceeded, authFailed} = authSlice.actions;
         registrationStarted(state) {
             state.registrationStatus = 'pending';
             state.registrationMessage = null;
@@ -76,10 +69,14 @@ export const {loginStarted, reLoginStarted, authSucceeded, authFailed} = authSli
                 state.registrationMessage = null;
             }
         },
-    }
+    },
 });
 
 export const {
+    loginStarted,
+    reLoginStarted,
+    authSucceeded,
+    authFailed,
     registrationStarted,
     registrationSucceeded,
     registrationFailed,

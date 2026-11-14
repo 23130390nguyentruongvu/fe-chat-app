@@ -10,7 +10,6 @@ import {
 } from "../slices/auth/authSlice.ts";
 import type {LoginResponseData, UserOrRoomData} from "../types/websocket/payload.ts";
 import {setUserOrRoomList} from "../slices/home/sidebarSlice.ts";
-import {wsService} from "../websocketService.ts";
 import {registrationFailed, registrationSucceeded} from "../slices/auth/authSlice.ts";
 
 //Lấy ra dispatch đúng kiểu của app
@@ -20,7 +19,6 @@ export const useAppDispatch = () => useDispatch<AppDispatch>();
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
 
 export const useWebsocketServiceSubscriber = () => {
-    const dispatch = useAppDispatch();
     const dispatch = useAppDispatch();
 
     useEffect(() => {
@@ -73,12 +71,6 @@ export const useWebsocketServiceSubscriber = () => {
             }
         });
 
-        return () => {
-            loginUnsubscribe();
-            reLoginUnsubscribe();
-            listenGetUserLst();
-        };
-    }, [dispatch]);
         const unsubscribeRegister = wsService.listenResponseEvent<string>(
             'REGISTER',
             (response) => {
@@ -91,6 +83,11 @@ export const useWebsocketServiceSubscriber = () => {
             }
         );
 
-        return unsubscribeRegister;
+        return () => {
+            loginUnsubscribe();
+            reLoginUnsubscribe();
+            listenGetUserLst();
+            unsubscribeRegister();
+        };
     }, [dispatch]);
 };

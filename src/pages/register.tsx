@@ -1,5 +1,6 @@
 import {useEffect, useRef} from "react";
 import type {FormEvent} from "react";
+import {useNavigate} from "react-router-dom";
 import {useAppDispatch, useAppSelector} from "../app/hooks.tsx";
 import {
     clearRegistrationMessage,
@@ -8,10 +9,12 @@ import {
 } from "../slices/auth/authSlice.ts";
 import {wsService} from "../websocketService.ts";
 import type {RegisterPayload} from "../types/websocket/payload.ts";
+import {PATHS} from "../routers/pathRoutes.ts";
 import "../styles/register.scss";
 
 export default function Register() {
     const dispatch = useAppDispatch();
+    const navigate = useNavigate();
     const registrationStatus = useAppSelector((state) => state.auth.registrationStatus);
     const registrationMessage = useAppSelector((state) => state.auth.registrationMessage);
     const formRef = useRef<HTMLFormElement>(null);
@@ -113,7 +116,10 @@ export default function Register() {
                 )}
 
                 <p className="login-text">
-                    Đã có tài khoản? <a href="/login">Đăng nhập</a>
+                    Đã có tài khoản?{" "}
+                    <button type="button" onClick={() => navigate(PATHS.LOGIN)}>
+                        Đăng nhập
+                    </button>
                 </p>
             </section>
         </div>

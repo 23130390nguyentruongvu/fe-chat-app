@@ -143,9 +143,14 @@
     font-size: 14px;
     text-align: center;
 
-    a {
+    button {
+      padding: 0;
+      border: 0;
+      background: transparent;
       color: #0e7181;
+      font: inherit;
       font-weight: 600;
+      cursor: pointer;
       text-decoration: none;
 
       &:hover {
