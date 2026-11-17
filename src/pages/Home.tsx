@@ -7,6 +7,7 @@ import {wsService} from "../websocketService.ts";
 import {WS_REQUEST_EVENTS} from "../types/websocket/requestResponse.ts";
 import type {LogoutPayload} from "../types/websocket/payload.ts";
 import styles from "./Home.module.scss";
+import {Outlet} from "react-router-dom";
 
 export default function Home() {
     const dispatch = useAppDispatch();
@@ -28,6 +29,7 @@ export default function Home() {
             <Header username={username} onLogout={handleLogout}/>
             <div className={styles.content}>
                 <HomeSidebar/>
+                <Outlet />
             </div>
         </div>
     );

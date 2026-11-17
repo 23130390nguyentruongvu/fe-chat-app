@@ -1,0 +1,68 @@
+.container {
+  flex: 1;
+  height: 100%;
+  width: 100%;
+  background-color: #ddddf7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  user-select: none;
+}
+
+.content {
+  max-width: 420px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.iconCircle {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background-color: rgba(141, 163, 248, 0.22);
+  color: #5d5b8d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  margin-bottom: 6px;
+  box-shadow: 0 8px 20px rgba(47, 45, 82, 0.08);
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #2f2d52;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #8280a5;
+}
+
+.hintBadge {
+  margin-top: 8px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background-color: rgba(255, 255, 255, 0.75);
+  color: #5d5b8d;
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(141, 163, 248, 0.3);
+}
+.hintBadge i {
+  color: #728cf3;
+}
+
+/*# sourceMappingURL=NoChatSelect.module.css.map */
