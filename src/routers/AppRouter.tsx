@@ -6,6 +6,8 @@ import Login from "../pages/Login.tsx";
 import Register from "../pages/Register.tsx";
 import {PATHS} from "./pathRoutes.ts";
 import {ProtectedRoute} from "./ProtectedRoute.tsx";
+import NoChatSelect from "../components/chat/chat_area/NoChatSelect.tsx";
+import ChatArea from "../components/chat/chat_area/ChatArea.tsx";
 
 export const AppRouter: React.FC = () => {
     return (
@@ -19,7 +21,10 @@ export const AppRouter: React.FC = () => {
               </Route>
 
               <Route element={<ProtectedRoute/>}>
-                  <Route path={PATHS.CHAT.ROOT} element={<Home/>}/>
+                  <Route path={PATHS.CHAT.ROOT} element={<Home/>}>
+                      <Route index element={<NoChatSelect/>}/>
+                      <Route path={PATHS.CHAT.ROOM} element={<ChatArea chatType="ROOM" />} />
+                      <Route path={PATHS.CHAT.PEOPLE} element={<ChatArea chatType="PEOPLE" />} />                  </Route>
               </Route>
           </Routes>
       </BrowserRouter>
