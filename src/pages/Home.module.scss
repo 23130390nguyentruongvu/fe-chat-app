@@ -1,6 +1,9 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
 .home {
   min-height: 100vh;
-  background: #f7f9fc;
+  background: $color-bg-outer;
 }
 
 .content {
