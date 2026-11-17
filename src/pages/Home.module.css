@@ -1,0 +1,20 @@
+.home {
+  min-height: 100vh;
+  background: #a3b8ff;
+}
+
+.content {
+  width: min(100% - 40px, 1170px);
+  min-height: calc(100vh - 76px);
+  margin: 0 auto;
+  display: flex;
+  background: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .content {
+    width: 100%;
+  }
+}
+
+/*# sourceMappingURL=Home.module.css.map */

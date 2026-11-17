@@ -2,8 +2,8 @@ import React from "react";
 import {BrowserRouter, Navigate, Route, Routes} from "react-router-dom";
 import Home from "../pages/Home.tsx";
 import {PublicRoute} from "./PublicRoute.tsx";
-import Login from "../pages/login.tsx";
-import Register from "../pages/register.tsx";
+import Login from "../pages/Login.tsx";
+import Register from "../pages/Register.tsx";
 import {PATHS} from "./pathRoutes.ts";
 import {ProtectedRoute} from "./ProtectedRoute.tsx";
 
