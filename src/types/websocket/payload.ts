@@ -19,10 +19,6 @@ export interface ReLoginPayload {
     code: string;
 }
 
-export interface LogoutPayload {
-    user: string;
-}
-
 //List user/room
 //Chứa dữ liệu khi gọi API GET_USER_LIST
 export interface UserOrRoomData {

@@ -2,8 +2,9 @@ import './styles/main.scss';
 import {useWebsocketServiceSubscriber} from "./app/hooks.tsx";
 import {useEffect} from "react";
 import {wsService} from "./websocketService.ts";
-import {useAppDispatch} from "./app/hooks.tsx";
+import {useAppDispatch, useAppSelector} from "./app/hooks.tsx";
 import {
+    AUTH_STATUS,
     authFailed,
     reLoginStarted,
     KEY_RELOGIN_CODE,
@@ -15,6 +16,7 @@ import { WS_REQUEST_EVENTS } from "./types/websocket/requestResponse.ts";
 function App() {
     useWebsocketServiceSubscriber();
     const dispatch = useAppDispatch();
+    const authStatus = useAppSelector((state) => state.auth.status);
 
     useEffect(() => {
         wsService.connect(() => {
@@ -32,6 +34,22 @@ function App() {
             }
         });
     }, [dispatch]);
+
+    useEffect(() => {
+        if (authStatus !== AUTH_STATUS.LOADING && authStatus !== AUTH_STATUS.RESTORING) {
+            return;
+        }
+
+        const timeout = setTimeout(() => {
+            sessionStorage.removeItem(KEY_USER_NAME);
+            sessionStorage.removeItem(KEY_RELOGIN_CODE);
+            wsService.disconnect();
+            wsService.connect();
+            dispatch(authFailed('Máy chủ không phản hồi. Vui lòng kiểm tra kết nối và thử lại.'));
+        }, 15_000);
+
+        return () => clearTimeout(timeout);
+    }, [authStatus, dispatch]);
 
     return <AppRouter/>;
 }

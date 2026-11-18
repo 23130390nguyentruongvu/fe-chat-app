@@ -4,6 +4,7 @@ interface HeaderProps {
     appName?: string;
     username?: string | null;
     isOnline?: boolean;
+    isLoggingOut?: boolean;
     logoutLabel?: string;
     onLogout?: () => void;
 }
@@ -12,6 +13,7 @@ export default function Header({
     appName = "NLU Messaging",
     username,
     isOnline = true,
+    isLoggingOut = false,
     logoutLabel = "Đăng xuất",
     onLogout,
 }: HeaderProps) {
@@ -35,11 +37,11 @@ export default function Header({
                         </span>
                         <span className={styles.username}>{username || "Khách"}</span>
                     </span>
-                    <button className={styles.logoutButton} type="button" onClick={onLogout}>
+                    <button className={styles.logoutButton} type="button" onClick={onLogout} disabled={isLoggingOut}>
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M10 5H5v14h5v-2H7V7h3V5Zm6.59 3.59L15.17 10H20v2h-4.83l1.42 1.41L15.17 14.83 11.34 11l3.83-3.83 1.42 1.42Z" />
                         </svg>
-                        {logoutLabel}
+                        {isLoggingOut ? "Đang đăng xuất..." : logoutLabel}
                     </button>
                 </div>
             </div>

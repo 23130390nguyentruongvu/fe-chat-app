@@ -3,6 +3,7 @@ import {useNavigate} from "react-router-dom";
 import '../styles/login.scss';
 import Loading from "../components/common/Loading.tsx";
 import {useAppDispatch, useAppSelector} from "../app/hooks.tsx";
+import {store} from "../app/store.tsx";
 import {wsService} from "../websocketService.ts";
 import {authFailed, AUTH_STATUS, KEY_RELOGIN_CODE, KEY_USER_NAME, loginStarted,} from "../slices/auth/authSlice.ts";
 import {PATHS} from "../routers/pathRoutes.ts";
@@ -25,11 +26,13 @@ function Login(){
         }
 
         dispatch(loginStarted(normalUsername));
-        if (!wsService.send(WS_REQUEST_EVENTS.LOGIN, {user: normalUsername, pass: password})) {
-            sessionStorage.removeItem(KEY_USER_NAME);
-            sessionStorage.removeItem(KEY_RELOGIN_CODE);
-            dispatch(authFailed('Không thể gửi yêu cầu đăng nhập. Vui lòng kiểm tra kết nối.'));
-        }
+        void wsService.sendWhenConnected(WS_REQUEST_EVENTS.LOGIN, {user: normalUsername, pass: password})
+            .catch(() => {
+                if (store.getState().auth.status !== AUTH_STATUS.LOADING) return;
+                sessionStorage.removeItem(KEY_USER_NAME);
+                sessionStorage.removeItem(KEY_RELOGIN_CODE);
+                dispatch(authFailed('Không thể gửi yêu cầu đăng nhập. Vui lòng kiểm tra kết nối.'));
+            });
     };
     return(
         <div className="login-wrapper">
@@ -40,15 +43,16 @@ function Login(){
                 <form onSubmit={handleSubmit} aria-busy={isLoading}>
                     <input type={"text"} value={username} onChange={(e) => setUsername(e.target.value)} placeholder={"Tên đăng nhập"} autoComplete={'username'} required disabled={isLoading}/>
                     <input type={"password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={"Mật khẩu"} autoComplete={'current-password'} required disabled={isLoading}/>
-                    <p className="forgot-password">Quên mật khẩu</p>
                     {error && <p className="login-error" role="alert">{error}</p>}
                     <button type={"submit"} disabled={isLoading}>
                         {status === AUTH_STATUS.RESTORING ? 'Đang khôi phục phiên...' : isLoading ? 'Đang đăng nhập...' : 'Đăng nhập'}
                     </button>
                 </form>
                 <p className="register">
-                    Chưa có tài khoản?
-                    <span onClick={() => navigate(PATHS.REGISTER)}>Đăng ký</span>
+                    <span>Chưa có tài khoản?</span>
+                    <button type="button" onClick={() => navigate(PATHS.REGISTER)}>
+                        Đăng ký ngay
+                    </button>
                 </p>
             </div>
         </div>
