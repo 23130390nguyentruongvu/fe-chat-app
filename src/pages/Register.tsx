@@ -10,6 +10,7 @@ import {
 import {wsService} from "../websocketService.ts";
 import type {RegisterPayload} from "../types/websocket/payload.ts";
 import {PATHS} from "../routers/pathRoutes.ts";
+import {WS_REQUEST_EVENTS} from "../types/websocket/requestResponse.ts";
 import "../styles/register.scss";
 
 export default function Register() {
@@ -45,7 +46,7 @@ export default function Register() {
         const payload: RegisterPayload = {user, pass};
         dispatch(registrationStarted());
 
-        if (!wsService.send('REGISTER', payload)) {
+        if (!wsService.send(WS_REQUEST_EVENTS.REGISTER, payload)) {
             dispatch(registrationFailed('Không thể kết nối máy chủ. Vui lòng thử lại.'));
         }
     };

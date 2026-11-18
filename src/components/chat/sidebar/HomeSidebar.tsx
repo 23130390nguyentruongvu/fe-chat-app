@@ -1,11 +1,13 @@
 import styles from "./styles/Sidebar.module.scss";
-import {useAppSelector} from "../../../app/hooks.tsx";
+import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
 import {SearchUserOrRoom} from "./SearchUser.tsx";
 import UserOrRoomList from "./UserList.tsx";
 import type {SidebarConversation} from "../../../types/chat/chat.ts";
 import {useMemo} from "react";
+import {setSidebarFilter, type SidebarFilter} from "../../../slices/home/sidebarSlice.ts";
 
 export default function HomeSidebar() {
+    const dispatch = useAppDispatch();
     const items = useAppSelector((state) => state.sidebarHome.items);
     const searchKeyword = useAppSelector((state) => state.sidebarHome.searchKeyword);
     const sidebarFilter = useAppSelector((state) => state.sidebarHome.sidebarFilter);
@@ -35,9 +37,41 @@ export default function HomeSidebar() {
             <SidebarHeader/>
 
             <SearchUserOrRoom/>
+            <ConversationFilters activeFilter={sidebarFilter} onChange={(filter) => dispatch(setSidebarFilter(filter))}/>
 
             <UserOrRoomList items={users} isLoading={false} searchKeyword={""}/>
         </aside>
+    );
+}
+
+interface ConversationFiltersProps {
+    activeFilter: SidebarFilter;
+    onChange: (filter: SidebarFilter) => void;
+}
+
+function ConversationFilters({activeFilter, onChange}: ConversationFiltersProps) {
+    const filters: Array<{label: string; value: SidebarFilter}> = [
+        {label: "ALL", value: "ALL"},
+        {label: "ROOM", value: "ROOM"},
+        {label: "PEOPLE", value: "PEOPLE"},
+    ];
+
+    return (
+        <div className={styles.filterGroup} role="group" aria-label="Lọc cuộc trò chuyện">
+            {filters.map((filter) => (
+                <button
+                    key={filter.value}
+                    type="button"
+                    className={`${styles.filterButton} ${
+                        activeFilter === filter.value ? styles.filterButtonActive : ""
+                    }`}
+                    onClick={() => onChange(filter.value)}
+                    aria-pressed={activeFilter === filter.value}
+                >
+                    {filter.label}
+                </button>
+            ))}
+        </div>
     );
 }
 
