@@ -1,145 +1,127 @@
+@use 'variables' as *;
+
 .register-wrapper {
-  position: fixed;
-  inset: 0;
   display: flex;
   justify-content: center;
   align-items: center;
-  overflow-y: auto;
-  background: linear-gradient(135deg, #24497d 0%, #1d3d6c 100%);
-  padding: 28px 20px;
+  min-height: 100vh;
+  width: 100%;
+  padding: 20px;
+  background-color: $color-bg-outer;
   box-sizing: border-box;
-  z-index: 999;
-  font-family: Arial, Helvetica, sans-serif;
-  color-scheme: light;
 }
 
 .register-container {
   width: 100%;
-  max-width: 526px;
-  padding: 38px 36px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 15px;
-  background: #ffffff;
-  box-shadow: 0 14px 36px rgba(9, 25, 53, 0.22);
+  max-width: 400px;
+  padding: 40px 32px;
+  background-color: $sidebar-bg;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   box-sizing: border-box;
-  text-align: left;
 
   .register-intro {
-    margin: 0 0 24px;
+    margin-bottom: 28px;
     text-align: center;
 
     h1 {
       margin: 0;
-      color: #0e7181;
-      font-size: 28px;
+      color: $sidebar-text;
+      font-size: 24px;
       font-weight: 700;
-      line-height: 1.25;
+      letter-spacing: 1px;
     }
 
     p {
-      margin: 8px 0 0;
-      color: #80858c;
-      font-size: 15px;
-      line-height: 1.5;
+      margin: 9px 0 0;
+      color: $sidebar-text-sub;
+      font-size: 14px;
+      line-height: 1.45;
     }
   }
 
   form {
     display: flex;
     flex-direction: column;
+    gap: 16px;
 
     .register-field {
       display: flex;
       flex-direction: column;
       gap: 7px;
-      margin-bottom: 17px;
 
       label {
-        color: #353b44;
-        font-size: 16px;
-        font-weight: 400;
-        line-height: 1.35;
+        color: $sidebar-text;
+        font-size: 14px;
       }
 
       input {
         width: 100%;
-        height: 50px;
-        padding: 0 15px;
-        border: 1px solid #d8d8d8;
+        padding: 13px 16px;
+        border: 1px solid $sidebar-header-bg;
         border-radius: 8px;
-        background-color: #ffffff;
-        color: #2f343b;
+        background-color: $sidebar-input-bg;
+        color: $sidebar-text;
         font: inherit;
-        font-size: 15px;
+        font-size: 14px;
         outline: none;
         box-sizing: border-box;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
         &::placeholder {
-          color: #858585;
+          color: $sidebar-text-sub;
         }
 
         &:focus {
-          border-color: #0e7181;
-          box-shadow: 0 0 0 3px rgba(14, 113, 129, 0.13);
+          border-color: $color-primary;
+          box-shadow: 0 0 0 2px rgba($color-primary, 0.25);
         }
       }
-
     }
 
     button[type='submit'] {
       width: 100%;
-      min-height: 53px;
-      margin-top: 1px;
+      padding: 13px;
+      margin-top: 12px;
       border: none;
       border-radius: 8px;
-      background-color: #0b7788;
-      color: #ffffff;
+      background-color: $color-primary;
+      color: $sidebar-text;
       font: inherit;
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      text-align: center;
-      transition: background-color 0.15s ease, transform 0.1s ease;
+      transition: background-color 0.2s ease;
 
       &:hover {
-        background-color: #096777;
-      }
-
-      &:active {
-        transform: translateY(1px);
-      }
-
-      &:focus-visible {
-        outline: 3px solid rgba(14, 113, 129, 0.3);
-        outline-offset: 2px;
+        background-color: $color-primary-hover;
       }
 
       &:disabled {
         cursor: wait;
-        opacity: 0.72;
+        opacity: 0.7;
       }
     }
   }
 
   .register-message {
     margin: 16px 0 0;
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.45;
     text-align: center;
 
     &--succeeded {
-      color: #18794e;
+      color: #7ee2ad;
     }
 
     &--failed {
-      color: #b42318;
+      color: #ff8f9a;
     }
   }
 
   .login-text {
-    margin: 21px 0 0;
-    color: #747b83;
+    margin: 24px 0 0;
+    color: $sidebar-text-sub;
     font-size: 14px;
     text-align: center;
 
@@ -147,40 +129,14 @@
       padding: 0;
       border: 0;
       background: transparent;
-      color: #0e7181;
+      color: $color-primary;
       font: inherit;
       font-weight: 600;
       cursor: pointer;
-      text-decoration: none;
 
       &:hover {
         text-decoration: underline;
       }
     }
-  }
-}
-
-@media (max-width: 520px) {
-  .register-wrapper {
-    align-items: flex-start;
-    padding: 20px 14px;
-  }
-
-  .register-container {
-    padding: 30px 22px;
-
-    .register-intro {
-      margin-bottom: 22px;
-
-      h1 {
-        font-size: 25px;
-      }
-    }
-  }
-}
-
-@media (max-height: 760px) {
-  .register-wrapper {
-    align-items: flex-start;
   }
 }
