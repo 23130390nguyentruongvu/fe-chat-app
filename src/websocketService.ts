@@ -10,6 +10,11 @@ const RECONNECT_WINDOW_MS = 2 * 60 * 60 * 1000;
 
 type EventCallback<T = unknown> = (response: WsResponse<T>) => void;
 
+interface PendingSend {
+    send: () => void;
+    reject: (error: Error) => void;
+}
+
 class WebsocketService {
     private static instance: WebsocketService;
     private ws: WebSocket | null;
@@ -18,6 +23,7 @@ class WebsocketService {
     private reconnectDelay: number;
     private shouldReconnect: boolean;
     private onOpenCallback?: () => void;
+    private pendingSends: PendingSend[];
     //Mỗi 1 sự kiện trả về server sẽ có các listener (callbacks) đăng kí nghe nó
     private listeners: Map<WsResponseEvent, Set<EventCallback<unknown>>>;
     private readonly URL = 'wss://chat.longapp.io.vn/chat/chat';
@@ -28,6 +34,7 @@ class WebsocketService {
         this.reconnectStartedAt = null;
         this.reconnectDelay = 1000;
         this.shouldReconnect = false;
+        this.pendingSends = [];
         this.listeners = new Map();
     }
 
@@ -69,6 +76,7 @@ class WebsocketService {
             this.reconnectStartedAt = null;
             this.reconnectDelay = 1000;
             this.onOpenCallback?.();
+            this.flushPendingSends();
         };
 
         //listen
@@ -123,6 +131,38 @@ class WebsocketService {
         }
     }
 
+    public sendWhenConnected<T>(requestEvent: WsRequestEvent, payload?: T): Promise<void> {
+        if (this.ws?.readyState === WebSocket.OPEN) {
+            return this.send(requestEvent, payload)
+                ? Promise.resolve()
+                : Promise.reject(new Error('Không thể gửi yêu cầu qua websocket.'));
+        }
+
+        return new Promise((resolve, reject) => {
+            this.pendingSends.push({
+                send: () => {
+                    if (this.send(requestEvent, payload)) {
+                        resolve();
+                    } else {
+                        reject(new Error('Không thể gửi yêu cầu qua websocket.'));
+                    }
+                },
+                reject,
+            });
+            this.connect();
+        });
+    }
+
+    private flushPendingSends() {
+        const pendingSends = this.pendingSends.splice(0);
+        pendingSends.forEach(({send}) => send());
+    }
+
+    private failPendingSends(error: Error) {
+        const pendingSends = this.pendingSends.splice(0);
+        pendingSends.forEach(({reject}) => reject(error));
+    }
+
     private scheduleReconnect() {
         if (!this.shouldReconnect || this.reconnectTimeout) return;
         if (this.reconnectStartedAt === null) {
@@ -133,6 +173,7 @@ class WebsocketService {
         if (remaining <= 0) {
             console.error('Đã hết thời gian tự động kết nối lại websocket.');
             this.reconnectStartedAt = null;
+            this.failPendingSends(new Error('Không thể kết nối lại websocket.'));
             return;
         }
 
@@ -146,6 +187,7 @@ class WebsocketService {
             ) {
                 console.error('Đã hết thời gian tự động kết nối lại websocket.');
                 this.reconnectStartedAt = null;
+                this.failPendingSends(new Error('Không thể kết nối lại websocket.'));
                 return;
             }
             this.openConnection();
@@ -179,6 +221,7 @@ class WebsocketService {
     public disconnect(): void {
         this.shouldReconnect = false;
         this.reconnectStartedAt = null;
+        this.failPendingSends(new Error('Websocket đã bị ngắt kết nối.'));
         if (this.reconnectTimeout) {
             clearTimeout(this.reconnectTimeout);
             this.reconnectTimeout = null;

@@ -4,20 +4,53 @@ import {useAppDispatch, useAppSelector} from "../app/hooks.tsx";
 import {authLoggedOut, KEY_RELOGIN_CODE, KEY_USER_NAME} from "../slices/auth/authSlice.ts";
 import {resetSidebar} from "../slices/home/sidebarSlice.ts";
 import {wsService} from "../websocketService.ts";
-import {WS_REQUEST_EVENTS} from "../types/websocket/requestResponse.ts";
-import type {LogoutPayload} from "../types/websocket/payload.ts";
+import {
+    WS_REQUEST_EVENTS,
+    WS_RESPONSE_EVENTS,
+    WS_RESPONSE_STATUS,
+    type WsResponse,
+} from "../types/websocket/requestResponse.ts";
 import styles from "./Home.module.scss";
 import {Outlet} from "react-router-dom";
+import {useState} from "react";
 
 export default function Home() {
     const dispatch = useAppDispatch();
     const username = useAppSelector((state) => state.auth.userName);
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-    const handleLogout = () => {
-        if (username) {
-            const payload: LogoutPayload = {user: username};
-            wsService.send(WS_REQUEST_EVENTS.LOGOUT, payload);
+    const handleLogout = async () => {
+        if (isLoggingOut) return;
+        setIsLoggingOut(true);
+
+        const response = await new Promise<WsResponse<unknown> | null>((resolve) => {
+            let unsubscribe = () => {};
+            const timeout = setTimeout(() => {
+                unsubscribe();
+                resolve(null);
+            }, 3_000);
+            unsubscribe = wsService.listenResponseEvent<unknown>(
+                WS_RESPONSE_EVENTS.LOGOUT,
+                (logoutResponse) => {
+                    clearTimeout(timeout);
+                    unsubscribe();
+                    resolve(logoutResponse);
+                },
+            );
+
+            if (!wsService.send(WS_REQUEST_EVENTS.LOGOUT)) {
+                clearTimeout(timeout);
+                unsubscribe();
+                resolve(null);
+            }
+        });
+
+        if (response?.status === WS_RESPONSE_STATUS.ERROR) {
+            console.error('Đăng xuất thất bại:', response.mes);
+        } else if (!response) {
+            console.error('Không nhận được xác nhận đăng xuất từ máy chủ.');
         }
+
         sessionStorage.removeItem(KEY_USER_NAME);
         sessionStorage.removeItem(KEY_RELOGIN_CODE);
         dispatch(authLoggedOut());
@@ -26,7 +59,7 @@ export default function Home() {
 
     return (
         <div className={styles.home}>
-            <Header username={username} onLogout={handleLogout}/>
+            <Header username={username} onLogout={handleLogout} isLoggingOut={isLoggingOut}/>
             <div className={styles.content}>
                 <HomeSidebar/>
                 <Outlet />
