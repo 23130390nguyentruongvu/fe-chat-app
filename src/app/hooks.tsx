@@ -10,12 +10,18 @@ import {
     registrationFailed,
     registrationSucceeded,
 } from "../slices/auth/authSlice.ts";
-import type {LoginResponseData, UserOrRoomData} from "../types/websocket/payload.ts";
+import type {
+    ChatWithRoomSuccessData,
+    ChatWithUserData,
+    LoginResponseData,
+    UserOrRoomData
+} from "../types/websocket/payload.ts";
 import {setUserOrRoomList} from "../slices/home/sidebarSlice.ts";
 import {
     WS_RESPONSE_EVENTS,
     WS_RESPONSE_STATUS,
 } from "../types/websocket/requestResponse.ts";
+import {receiveMessagesPage, setChatAreaError} from "../slices/chat_area/chatAreaSlice.ts";
 
 //Lấy ra dispatch đúng kiểu của app
 export const useAppDispatch = () => useDispatch<AppDispatch>();
@@ -69,16 +75,6 @@ export const useWebsocketServiceSubscriber = () => {
             },
         );
 
-        //Chat
-        const listenGetUserLst = wsService.listenResponseEvent<UserOrRoomData[]>(
-            WS_RESPONSE_EVENTS.GET_USER_LIST,
-            response => {
-                if (response.status === WS_RESPONSE_STATUS.SUCCESS) {
-                    dispatch(setUserOrRoomList(response.data));
-                }
-            }
-        );
-
         const unsubscribeRegister = wsService.listenResponseEvent<string>(
             WS_RESPONSE_EVENTS.REGISTER,
             (response) => {
@@ -100,12 +96,55 @@ export const useWebsocketServiceSubscriber = () => {
             }
         );
 
+        //Chat
+        const listenGetUserLst = wsService.listenResponseEvent<UserOrRoomData[]>(
+            WS_RESPONSE_EVENTS.GET_USER_LIST,
+            response => {
+                if (response.status === WS_RESPONSE_STATUS.SUCCESS) {
+                    dispatch(setUserOrRoomList(response.data));
+                }
+            }
+        );
+
+        //nghe lich su tin nhan cho room/user
+        const unsubGetMes = wsService.listenResponseEvent<ChatWithUserData[]>
+        (WS_RESPONSE_EVENTS.CHAT_PEOPLE_GET_MES, (response) => {
+            if (response.status === "success" && response.data) {
+                //neu data troong response la array tuc no la danh sach
+                //message cua user
+                if (Array.isArray(response.data)) {
+                    dispatch(receiveMessagesPage({ messages: response.data }));
+                }
+            }else if(response.status === 'error'){
+                dispatch(setChatAreaError(response.mes))
+            }
+        });
+
+        //lang nghe loi trong qua trinh goi lay ds tin nhan cua room hoac user
+        const unsubGetRoom = wsService.listenResponseEvent<ChatWithRoomSuccessData>(
+            WS_RESPONSE_EVENTS.CHAT_ROOM_GET_MES,
+            (response) => {
+                if (response.status === "error") {
+                    dispatch(setChatAreaError(response.mes));
+                }else if(response.status === 'success') {
+                    dispatch(
+                        receiveMessagesPage({
+                            messages: response.data.chatMess,
+                            members: response.data.user,
+                        })
+                    );
+                }
+            }
+        );
+
         return () => {
             loginUnsubscribe();
             reLoginUnsubscribe();
             listenGetUserLst();
             unsubscribeRegister();
             unsubscribeLogout();
+            unsubGetMes();
+            unsubGetRoom();
         };
     }, [dispatch]);
 };

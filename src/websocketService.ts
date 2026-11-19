@@ -81,6 +81,7 @@ class WebsocketService {
 
         //listen
         this.ws.onmessage = (event) => {
+            console.log(`Received ${JSON.stringify(event.data)}`);
             if (this.ws !== connection) return;
             try {
                 const response: WsResponse<unknown> = JSON.parse(event.data);
@@ -124,6 +125,7 @@ class WebsocketService {
 
         try {
             this.ws.send(JSON.stringify(requestToServer));
+            console.log(JSON.stringify(requestToServer));
             return true;
         } catch (error) {
             console.error('Không thể gửi yêu cầu qua websocket:', error);

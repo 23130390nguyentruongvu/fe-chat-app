@@ -1,7 +1,12 @@
 import type {ChatMessage} from "../../../types/chat/chat.ts";
-import {useEffect, useRef} from "react";
+import {useEffect, useLayoutEffect, useRef} from "react";
 import styles from './styles/ChatArea.module.scss';
 import {MessageItem} from "./MessageItem.tsx";
+import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
+import {startLoadMore} from "../../../slices/chat_area/chatAreaSlice.ts";
+import {wsService} from "../../../websocketService.ts";
+import {WS_REQUEST_EVENTS} from "../../../types/websocket/requestResponse.ts";
+
 interface MessageListProps {
     messages: ChatMessage[];
     currentUser: string;
@@ -11,18 +16,59 @@ interface MessageListProps {
 export const MessageList = (
     {currentUser, isRoom, messages}: MessageListProps
 ) => {
-    //lay ra tham chieu cua danh sach tin nhan
+    const dispatch = useAppDispatch();
+    const {selection, page, hasMore, isLoading} = useAppSelector(
+        (state) => state.chatArea
+    );
+
     const listRef = useRef<HTMLDivElement>(null);
+    const prevScrollHeightRef = useRef<number>(0);
+    const isFetchingMoreRef = useRef<boolean>(false);
 
     useEffect(() => {
-        if (listRef.current)
-            listRef.current.scrollTop = listRef.current.scrollHeight;
+        isFetchingMoreRef.current = false;
+        prevScrollHeightRef.current = 0;
+    }, [selection?.name, selection?.type]);
+
+    const handleScroll = () => {
+        const container = listRef.current;
+        if (!container || !selection || isLoading || !hasMore) return;
+
+        if (container.scrollTop === 0) {
+            prevScrollHeightRef.current = container.scrollHeight;
+            isFetchingMoreRef.current = true;
+
+            const nextPage = page + 1;
+            dispatch(startLoadMore());
+
+            wsService.send(isRoom ? WS_REQUEST_EVENTS.CHAT_ROOM_GET_MES : WS_REQUEST_EVENTS.CHAT_PEOPLE_GET_MES, {
+                name: selection.name,
+                page: nextPage,
+            });
+        }
+    };
+
+    useLayoutEffect(() => {
+        const container = listRef.current;
+        if (!container) return;
+
+        if (isFetchingMoreRef.current) {
+            container.scrollTop = container.scrollHeight - prevScrollHeightRef.current;
+            isFetchingMoreRef.current = false;
+        } else {
+            container.scrollTop = container.scrollHeight;
+        }
     }, [messages]);
+
     return (
-        <div ref={listRef} className={styles.messageList}>
+        <div ref={listRef} onScroll={handleScroll} className={styles.messageList}>
+            {isLoading && page > 1 && (
+                <div className={styles.loadingMore}>Đang tải thêm tin nhắn cũ...</div>
+            )}
+
             {messages.map((msg) => (
                 <MessageItem
-                    key={msg.id}
+                    key={`${msg.id}-${msg.createAt}`}
                     message={msg}
                     isMine={msg.name === currentUser}
                     isRoom={isRoom}
