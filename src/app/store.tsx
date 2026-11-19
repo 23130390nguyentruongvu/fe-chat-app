@@ -1,11 +1,13 @@
 import {configureStore} from "@reduxjs/toolkit";
 import {sidebarHomeReducer} from '../slices/home/sidebarSlice.ts';
 import {authSliceReducer} from '../slices/auth/authSlice.ts';
+import {chatAreaReducer} from "../slices/chat_area/chatAreaSlice.ts";
 
 export const store = configureStore({
     reducer: {
         sidebarHome: sidebarHomeReducer,
-        auth: authSliceReducer
+        auth: authSliceReducer,
+        chatArea: chatAreaReducer,
     }
 });
 

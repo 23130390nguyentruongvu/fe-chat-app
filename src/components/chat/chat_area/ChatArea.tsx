@@ -1,42 +1,12 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import { useEffect, useReducer, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import type { ChatWithUserData } from '../../../types/websocket/payload';
 import styles from './styles/ChatArea.module.scss';
 import { ChatHeader } from './ChatHeader.tsx';
 import { MessageList } from './MessageList.tsx';
 import { ChatMessageInput } from './MessageInput.tsx';
 import NoChatSelect from './NoChatSelect.tsx';
-
-type ChatType = 'ROOM' | 'PEOPLE';
-
-interface ChatSelection {
-    name: string;
-    type: ChatType;
-}
-
-interface ChatAreaState {
-    selection: ChatSelection | null;
-}
+import {useAppSelector} from "../../../app/hooks.tsx";
 
 const mockUser = 'vu';
-
-const initialChatAreaState: ChatAreaState = {
-    selection: null,
-};
-
-const chatAreaSlice = createSlice({
-    name: 'chatArea',
-    initialState: initialChatAreaState,
-    reducers: {
-        selectChat: (state, action: PayloadAction<ChatSelection>) => {state.selection = action.payload;},
-        clearSelectedChat: (state) => {
-            state.selection = null;
-        },
-    },
-});
-
-const { clearSelectedChat, selectChat } = chatAreaSlice.actions;
 
 const initMess: ChatWithUserData[] = [
     {
@@ -57,39 +27,16 @@ const initMess: ChatWithUserData[] = [
     },
 ];
 
-function parseChatSelection(value: unknown): ChatSelection | null {
-    if (typeof value !== 'object' || value === null || !('name' in value) || !('type' in value)) {
-        return null;
-    }
-
-    const { name, type } = value;
-    if (typeof name !== 'string' || (type !== 'ROOM' && type !== 'PEOPLE')) {
-        return null;
-    }
-
-    return { name, type };
-}
-
 export default function ChatArea() {
-    const location = useLocation();
-    const [chatState, dispatch] = useReducer(chatAreaSlice.reducer, initialChatAreaState);
-    const [messages, setMessages] = useState<ChatWithUserData[]>(initMess);
+    const chatSelection = useAppSelector(
+        (state) => state.chatArea.selection
+    );
 
-    useEffect(() => {
-        const selection = parseChatSelection(location.state);
-        if (selection) {
-            dispatch(selectChat(selection));
-        } else {
-            dispatch(clearSelectedChat());
-        }
-    }, [location.state]);
-
-    const selection = chatState.selection;
-    if (!selection) {
+    if (!chatSelection) {
         return <NoChatSelect />;
     }
 
-    const { name: targetName, type } = selection;
+    const { name: targetName, type } = chatSelection;
     const isRoom = type === 'ROOM';
 
     const handleMockSend = (content: string) => {
@@ -101,7 +48,7 @@ export default function ChatArea() {
             createAt: '2026-11-17 17:05:00',
             type: isRoom ? 1 : 0,
         };
-        setMessages((prev) => [...prev, newMsg]);
+        console.log(newMsg);
     };
 
     return (
@@ -114,7 +61,7 @@ export default function ChatArea() {
             />
 
             <MessageList
-                messages={messages}
+                messages={initMess}
                 currentUser={mockUser}
                 isRoom={isRoom}
             />

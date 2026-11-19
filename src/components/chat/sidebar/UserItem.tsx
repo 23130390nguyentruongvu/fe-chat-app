@@ -2,11 +2,24 @@ import type {SidebarConversation} from "../../../types/chat/chat.ts";
 import styles from "./styles/Sidebar.module.scss";
 import roomImg from "../../../assets/room.png";
 import userImg from "../../../assets/people.png";
+import {useCallback} from "react";
+import {useAppDispatch} from "../../../app/hooks.tsx";
+import {type ChatSelection, selectChat} from "../../../slices/chat_area/chatAreaSlice.ts";
 
 export default function UserOrRoomItem({userOrRoom}: {userOrRoom: SidebarConversation}) {
+    const dispatch = useAppDispatch();
+    const onClick = useCallback(() => {
+        const chatSelection: ChatSelection = {
+          name: userOrRoom.name,
+          type: userOrRoom.type == 1 ? 'ROOM' : 'PEOPLE' 
+        };
+            dispatch(selectChat(chatSelection))
+    }, [dispatch, userOrRoom.name, userOrRoom.type]);
+    
     return (
         <button
             type="button"
+            onClick={onClick}
             className={`${styles.userItem} ${
                 userOrRoom.isOnline ? styles.userItemActive : ""
             }`}>
