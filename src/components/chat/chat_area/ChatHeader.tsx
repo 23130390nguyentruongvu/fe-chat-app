@@ -22,7 +22,13 @@ export const ChatHeader = (
                         alt={name}
                         className={styles.headerAvatar}
                     />
-                    {!isRoom && isOnline && <span className={styles.onlineDot} />}
+                    {!isRoom && (
+                        <span
+                            className={`${styles.onlineDot} ${
+                                isOnline ? styles.onlineDotActive : styles.onlineDotOffline
+                            }`}
+                        />
+                    )}
                 </div>
 
                 <div className={styles.headerInfo}>

@@ -28,7 +28,15 @@ export default function UserOrRoomItem({userOrRoom}: {userOrRoom: SidebarConvers
                     src={userOrRoom.type === 1 ? roomImg : userImg }
                     alt={userOrRoom.name}
                     className={styles.avatar}/>
-                {userOrRoom.isOnline && <span className={styles.onlineIndicator} />}
+                {userOrRoom.type === 0 && (
+                    <span
+                        className={`${styles.onlineIndicator} ${
+                            userOrRoom.isOnline
+                                ? styles.onlineIndicatorActive
+                                : styles.onlineIndicatorOffline
+                        }`}
+                    />
+                )}
             </div>
 
             <div className={styles.userInfo}>

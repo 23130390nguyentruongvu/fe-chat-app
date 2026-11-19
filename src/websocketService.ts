@@ -4,7 +4,8 @@ import type {
     WsResponse,
     WsResponseEvent
 } from "./types/websocket/requestResponse.ts";
-import { WS_ACTION } from "./types/websocket/requestResponse.ts";
+import {WS_ACTION, WS_RESPONSE_EVENTS} from "./types/websocket/requestResponse.ts";
+import type {CheckUserOnlineOrExistData} from "./types/websocket/payload.ts";
 
 const RECONNECT_WINDOW_MS = 2 * 60 * 60 * 1000;
 
@@ -13,6 +14,13 @@ type EventCallback<T = unknown> = (response: WsResponse<T>) => void;
 interface PendingSend {
     send: () => void;
     reject: (error: Error) => void;
+}
+
+interface PendingOnlineCheck {
+    user: string;
+    resolve: (status: boolean) => void;
+    reject: (error: Error) => void;
+    timeout?: ReturnType<typeof setTimeout>;
 }
 
 class WebsocketService {
@@ -24,6 +32,8 @@ class WebsocketService {
     private shouldReconnect: boolean;
     private onOpenCallback?: () => void;
     private pendingSends: PendingSend[];
+    private pendingOnlineChecks: PendingOnlineCheck[];
+    private onlineCheckInFlight: PendingOnlineCheck | null;
     //Mỗi 1 sự kiện trả về server sẽ có các listener (callbacks) đăng kí nghe nó
     private listeners: Map<WsResponseEvent, Set<EventCallback<unknown>>>;
     private readonly URL = 'wss://chat.longapp.io.vn/chat/chat';
@@ -35,6 +45,8 @@ class WebsocketService {
         this.reconnectDelay = 1000;
         this.shouldReconnect = false;
         this.pendingSends = [];
+        this.pendingOnlineChecks = [];
+        this.onlineCheckInFlight = null;
         this.listeners = new Map();
     }
 
@@ -86,6 +98,23 @@ class WebsocketService {
             try {
                 const response: WsResponse<unknown> = JSON.parse(event.data);
                 if (response.event) {
+                    if (response.event === WS_RESPONSE_EVENTS.CHECK_USER_ONLINE
+                    ) {
+                        const pendingCheck = this.onlineCheckInFlight;
+                        if (pendingCheck) {
+                            this.onlineCheckInFlight = null;
+                            if (pendingCheck.timeout) {
+                                clearTimeout(pendingCheck.timeout);
+                            }
+                            if (response.status === 'success') {
+                                const data = response.data as CheckUserOnlineOrExistData;
+                                pendingCheck.resolve(data.status);
+                            } else {
+                                pendingCheck.resolve(false);
+                            }
+                            this.flushPendingOnlineChecks();
+                        }
+                    }
                     const callbacks = this.listeners.get(response.event);
                     if (callbacks) {
                         callbacks.forEach((cb) => cb(response));
@@ -152,6 +181,47 @@ class WebsocketService {
                 reject,
             });
             this.connect();
+        });
+    }
+
+    public checkUserOnline(user: string): Promise<boolean> {
+        return new Promise((resolve, reject) => {
+            this.pendingOnlineChecks.push({user, resolve, reject});
+            this.flushPendingOnlineChecks();
+        });
+    }
+
+    private flushPendingOnlineChecks(): void {
+        if (this.onlineCheckInFlight || this.pendingOnlineChecks.length === 0) {
+            return;
+        }
+
+        const pendingCheck = this.pendingOnlineChecks.shift();
+        if (!pendingCheck) {
+            return;
+        }
+
+        this.onlineCheckInFlight = pendingCheck;
+        pendingCheck.timeout = setTimeout(() => {
+            if (this.onlineCheckInFlight !== pendingCheck) {
+                return;
+            }
+            this.onlineCheckInFlight = null;
+            pendingCheck.resolve(false);
+            this.flushPendingOnlineChecks();
+        }, 5_000);
+        void this.sendWhenConnected(
+            WS_RESPONSE_EVENTS.CHECK_USER_ONLINE,
+            {user: pendingCheck.user}
+        ).catch((error) => {
+            if (this.onlineCheckInFlight === pendingCheck) {
+                this.onlineCheckInFlight = null;
+            }
+            if (pendingCheck.timeout) {
+                clearTimeout(pendingCheck.timeout);
+            }
+            pendingCheck.reject(error);
+            this.flushPendingOnlineChecks();
         });
     }
 
@@ -224,6 +294,21 @@ class WebsocketService {
         this.shouldReconnect = false;
         this.reconnectStartedAt = null;
         this.failPendingSends(new Error('Websocket đã bị ngắt kết nối.'));
+        const error = new Error('Websocket đã bị ngắt kết nối.');
+        if (this.onlineCheckInFlight) {
+            if (this.onlineCheckInFlight.timeout) {
+                clearTimeout(this.onlineCheckInFlight.timeout);
+            }
+            this.onlineCheckInFlight.reject(error);
+            this.onlineCheckInFlight = null;
+        }
+        this.pendingOnlineChecks.forEach(({reject, timeout}) => {
+            if (timeout) {
+                clearTimeout(timeout);
+            }
+            reject(error);
+        });
+        this.pendingOnlineChecks = [];
         if (this.reconnectTimeout) {
             clearTimeout(this.reconnectTimeout);
             this.reconnectTimeout = null;
