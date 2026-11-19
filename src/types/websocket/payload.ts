@@ -64,9 +64,12 @@ export interface ChatWithUserData {
 }
 
 export interface ChatWithRoomSuccessData {
+    id: number;
     name: string;
-    user: UserInRoom[];
-    chatMess: ChatWithUserData[];
+    own: string;
+    createTime: string;
+    userList: UserInRoom[];
+    chatData: ChatWithUserData[];
 }
 
 //Gửi chat
