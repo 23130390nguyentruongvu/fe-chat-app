@@ -50,22 +50,10 @@
   border-color: #8da3f8;
   box-shadow: 0 0 0 2px rgba(141, 163, 248, 0.25);
 }
-.login-container form .forgot-password {
-  margin: -4px 0 4px 0;
-  text-align: right;
-  font-size: 13px;
-  color: #a7a6c5;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-.login-container form .forgot-password:hover {
-  color: #8da3f8;
-  text-decoration: underline;
-}
 .login-container form button[type=submit] {
   width: 100%;
   padding: 13px;
-  margin-top: 28px;
+  margin-top: 12px;
   background-color: #8da3f8;
   color: #ffffff;
   border: none;
@@ -88,19 +76,31 @@
   font-size: 13px;
 }
 .login-container .register {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   margin-top: 24px;
   margin-bottom: 0;
   font-size: 14px;
   text-align: center;
   color: #a7a6c5;
 }
-.login-container .register a {
+.login-container .register button {
+  width: 100%;
+  padding: 11px 16px;
+  border: 1px solid #8da3f8;
+  border-radius: 8px;
+  background: transparent;
   color: #8da3f8;
-  font-weight: 600;
-  text-decoration: none;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
-.login-container .register a:hover {
-  text-decoration: underline;
+.login-container .register button:hover {
+  background-color: #8da3f8;
+  color: #ffffff;
 }
 
 /*# sourceMappingURL=login.css.map */

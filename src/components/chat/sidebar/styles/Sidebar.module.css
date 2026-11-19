@@ -83,6 +83,37 @@
   color: #a7a6c5;
 }
 
+.filterGroup {
+  display: flex;
+  gap: 8px;
+  margin: 0 16px 12px;
+}
+
+.filterButton {
+  flex: 1;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid rgba(167, 166, 197, 0.35);
+  border-radius: 7px;
+  background: transparent;
+  color: #a7a6c5;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.filterButton:hover {
+  border-color: #8da3f8;
+  color: #ffffff;
+}
+
+.filterButtonActive {
+  border-color: #8da3f8;
+  background-color: #8da3f8;
+  color: #ffffff;
+}
+
 .clearSearch {
   border: none;
   background: transparent;
