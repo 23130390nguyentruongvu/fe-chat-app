@@ -4,7 +4,5 @@ export const PATHS = {
     REGISTER: '/register',
     CHAT: {
         ROOT: '/chat',
-        ROOM: '/chat/room/:name',
-        PEOPLE: '/chat/people/:name',
     },
 };
