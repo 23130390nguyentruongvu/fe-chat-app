@@ -3,8 +3,13 @@ import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
 import {SearchUserOrRoom} from "./SearchUser.tsx";
 import UserOrRoomList from "./UserList.tsx";
 import type {SidebarConversation} from "../../../types/chat/chat.ts";
-import {useMemo} from "react";
-import {setSidebarFilter, type SidebarFilter} from "../../../slices/home/sidebarSlice.ts";
+import {useEffect, useMemo} from "react";
+import {
+    setSidebarFilter,
+    updateUserOnlineStatus,
+    type SidebarFilter,
+} from "../../../slices/home/sidebarSlice.ts";
+import {wsService} from "../../../websocketService.ts";
 
 export default function HomeSidebar() {
     const dispatch = useAppDispatch();
@@ -31,6 +36,32 @@ export default function HomeSidebar() {
 
         return lst;
     }, [items, searchKeyword, sidebarFilter]);
+
+    const peopleNames = useMemo(
+        () => items.filter((item) => item.type === 0).map((item) => item.name).join("\u001f"),
+        [items]
+    );
+
+    useEffect(() => {
+        const peopleNamesList = peopleNames
+            ? peopleNames.split("\u001f")
+            : [];
+
+        const checkOnlineStatus = () => {
+            peopleNamesList.forEach((name) => {
+                void wsService.checkUserOnline(name).then((isOnline) => {
+                    dispatch(updateUserOnlineStatus({name, isOnline}));
+                }).catch(() => {
+                    dispatch(updateUserOnlineStatus({name, isOnline: false}));
+                });
+            });
+        };
+
+        checkOnlineStatus();
+        const intervalId = window.setInterval(checkOnlineStatus, 10_000);
+
+        return () => window.clearInterval(intervalId);
+    }, [dispatch, peopleNames]);
 
     return (
         <aside className={styles.sidebar} aria-label="Danh sách hội thoại">

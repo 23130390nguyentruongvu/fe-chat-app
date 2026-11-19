@@ -47,8 +47,15 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: #22c55e;
   border: 2px solid $chat-header-bg;
+}
+
+.onlineDotActive {
+  background-color: #22c55e;
+}
+
+.onlineDotOffline {
+  background-color: #262626;
 }
 
 .headerInfo {
