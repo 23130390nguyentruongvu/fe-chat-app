@@ -129,8 +129,8 @@ export const useWebsocketServiceSubscriber = () => {
                 }else if(response.status === 'success') {
                     dispatch(
                         receiveMessagesPage({
-                            messages: response.data.chatMess,
-                            members: response.data.user,
+                            messages: response.data.chatData,
+                            members: response.data.userList,
                         })
                     );
                 }
