@@ -3,26 +3,32 @@ import styles from "./styles/Sidebar.module.scss";
 import roomImg from "../../../assets/room.png";
 import userImg from "../../../assets/people.png";
 import {useCallback} from "react";
-import {useAppDispatch} from "../../../app/hooks.tsx";
+import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
 import {type ChatSelection, selectChat} from "../../../slices/chat_area/chatAreaSlice.ts";
 import {markConversationRead} from "../../../slices/home/sidebarSlice.ts";
 
 export default function UserOrRoomItem({userOrRoom}: {userOrRoom: SidebarConversation}) {
     const dispatch = useAppDispatch();
+    const selection = useAppSelector((state) => state.chatArea.selection);
+    const isSelected = selection?.name === userOrRoom.name &&
+        ((selection.type === "ROOM" && userOrRoom.type === 1) ||
+            (selection.type === "PEOPLE" && userOrRoom.type === 0));
+
     const onClick = useCallback(() => {
         dispatch(markConversationRead({name: userOrRoom.name, type: userOrRoom.type}));
         const chatSelection: ChatSelection = {
-          name: userOrRoom.name,
-          type: userOrRoom.type == 1 ? 'ROOM' : 'PEOPLE' 
+            name: userOrRoom.name,
+            type: userOrRoom.type === 1 ? 'ROOM' : 'PEOPLE'
         };
-            dispatch(selectChat(chatSelection))
+        dispatch(selectChat(chatSelection));
     }, [dispatch, userOrRoom.name, userOrRoom.type]);
-    
+
     return (
         <button
             type="button"
             onClick={onClick}
-            className={`${styles.userItem} ${userOrRoom.isOnline ? styles.userItemActive : ""}`}>
+            className={`${styles.userItem} ${isSelected ? styles.userItemActive : ""}`}
+            aria-pressed={isSelected}>
             <div className={styles.avatarWrapper}>
                 <img
                     src={userOrRoom.type === 1 ? roomImg : userImg }

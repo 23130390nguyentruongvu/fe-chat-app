@@ -98,6 +98,13 @@ export const useWebsocketServiceSubscriber = () => {
                 //neu data troong response la array tuc no la danh sach
                 //message cua user
                 if (Array.isArray(response.data)) {
+                    const selection = store.getState().chatArea.selection;
+                    const belongsToSelection = response.data.length === 0 || response.data.some(
+                        (message) => message.name === selection?.name || message.to === selection?.name
+                    );
+                    if (!selection || selection.type !== "PEOPLE" || !belongsToSelection) {
+                        return;
+                    }
                     dispatch(receiveMessagesPage({ messages: response.data }));
                 }
             }else if(response.status === 'error'){
@@ -112,6 +119,14 @@ export const useWebsocketServiceSubscriber = () => {
                 if (response.status === "error") {
                     dispatch(setChatAreaError(response.mes));
                 }else if(response.status === 'success') {
+                    const selection = store.getState().chatArea.selection;
+                    const responseBelongsToSelection =
+                        selection?.type === "ROOM" &&
+                        (response.data.name === selection.name ||
+                            response.data.chatData.some((message) => message.to === selection.name));
+                    if (!responseBelongsToSelection) {
+                        return;
+                    }
                     dispatch(
                         receiveMessagesPage({
                             messages: response.data.chatData,
