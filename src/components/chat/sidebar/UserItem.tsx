@@ -5,10 +5,12 @@ import userImg from "../../../assets/people.png";
 import {useCallback} from "react";
 import {useAppDispatch} from "../../../app/hooks.tsx";
 import {type ChatSelection, selectChat} from "../../../slices/chat_area/chatAreaSlice.ts";
+import {markConversationRead} from "../../../slices/home/sidebarSlice.ts";
 
 export default function UserOrRoomItem({userOrRoom}: {userOrRoom: SidebarConversation}) {
     const dispatch = useAppDispatch();
     const onClick = useCallback(() => {
+        dispatch(markConversationRead({name: userOrRoom.name, type: userOrRoom.type}));
         const chatSelection: ChatSelection = {
           name: userOrRoom.name,
           type: userOrRoom.type == 1 ? 'ROOM' : 'PEOPLE' 
@@ -41,10 +43,11 @@ export default function UserOrRoomItem({userOrRoom}: {userOrRoom: SidebarConvers
 
             <div className={styles.userInfo}>
                 <div className={styles.userTopRow}>
-                    <span className={styles.userName}>{userOrRoom.name}</span>
+                    <span className={`${styles.userName} ${
+                        userOrRoom.hasUnread ? styles.unread : ""}`}>{userOrRoom.name}</span>
                 </div>
-
-                <p className={styles.lastMessage}>{userOrRoom.lastMessage !== null ? userOrRoom.lastMessage : ""}</p>
+                <p className={`${styles.lastMessage} ${
+                    userOrRoom.hasUnread ? styles.unread : ""}`}>{userOrRoom.lastMessage !== null ? userOrRoom.lastMessage : ""}</p>
             </div>
         </button>
     );

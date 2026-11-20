@@ -81,7 +81,9 @@ const chatAreaSlice = createSlice({
 
             //neu load lan dau
             if (state.page === 1) {
-                state.messages = sortedIncoming;
+                const pendingMessages = state.messages.filter((message) => message.localPending);
+                const incomingIds = new Set(sortedIncoming.map((message) => message.id));
+                state.messages = [...sortedIncoming, ...pendingMessages.filter((message) => !incomingIds.has(message.id)),];
             }
             //neu khong tuc truoc do no da load lan dau
             else {
@@ -109,6 +111,58 @@ const chatAreaSlice = createSlice({
             state.isLoading = false;
             state.error = null;
         },
+        addOptimisticMessage: (
+            state,
+            action: PayloadAction<{selection: ChatSelection; message: ChatMessage}>
+        ) => {
+            const {selection, message} = action.payload;
+            const currentSelection = state.selection;
+            if (
+                !currentSelection ||
+                currentSelection.name !== selection.name ||
+                currentSelection.type !== selection.type
+            ) {
+                return;
+            }
+
+            state.messages.push(message);
+        },
+        receiveRealtimeMessage: (
+            state,
+            action: PayloadAction<{selection: ChatSelection; message: ChatMessage}>
+        ) => {
+            const {selection, message} = action.payload;
+            const currentSelection = state.selection;
+            if (
+                !currentSelection ||
+                currentSelection.name !== selection.name ||
+                currentSelection.type !== selection.type
+            ) {
+                return;
+            }
+
+            const pendingIndex = state.messages.findIndex((item) =>
+                item.localPending &&
+                item.name === message.name &&
+                item.to === message.to &&
+                item.mes === message.mes
+            );
+            if (pendingIndex !== -1) {
+                const pendingMessage = state.messages[pendingIndex];
+                state.messages[pendingIndex] = {
+                    ...message,
+                    id: pendingMessage.id,
+                    createAt: pendingMessage.createAt,
+                };
+                return;
+            }
+
+            if (state.messages.some((item) => item.id === message.id)) {
+                return;
+            }
+
+            state.messages.push(message);
+        },
         setChatAreaError: (state, action: PayloadAction<string>) => {
             state.error = action.payload;
             state.isLoading = false;
@@ -121,6 +175,8 @@ export const {
     clearSelectedChat,
     startLoadMore,
     receiveMessagesPage,
+    addOptimisticMessage,
+    receiveRealtimeMessage,
     setChatAreaError,
 } = chatAreaSlice.actions;
 

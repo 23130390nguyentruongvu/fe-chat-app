@@ -2,26 +2,11 @@ import {type TypedUseSelectorHook, useDispatch, useSelector} from "react-redux";
 import {store, type AppDispatch, type RootState} from "./store.tsx";
 import {useEffect} from "react";
 import {wsService} from "../websocketService.ts";
-import {
-    authFailed,
-    authSucceeded,
-    KEY_RELOGIN_CODE,
-    KEY_USER_NAME,
-    registrationFailed,
-    registrationSucceeded,
-} from "../slices/auth/authSlice.ts";
-import type {
-    ChatWithRoomSuccessData,
-    ChatWithUserData,
-    LoginResponseData,
-    UserOrRoomData
-} from "../types/websocket/payload.ts";
-import {setUserOrRoomList} from "../slices/home/sidebarSlice.ts";
-import {
-    WS_RESPONSE_EVENTS,
-    WS_RESPONSE_STATUS,
-} from "../types/websocket/requestResponse.ts";
-import {receiveMessagesPage, setChatAreaError} from "../slices/chat_area/chatAreaSlice.ts";
+import {authFailed, authSucceeded, KEY_RELOGIN_CODE, KEY_USER_NAME, registrationFailed, registrationSucceeded,} from "../slices/auth/authSlice.ts";
+import type {ChatWithRoomSuccessData,ChatWithUserData, LoginResponseData, SendChatSuccessData, UserOrRoomData} from "../types/websocket/payload.ts";
+import {setUserOrRoomList, updateConversationRealtime} from "../slices/home/sidebarSlice.ts";
+import {WS_RESPONSE_EVENTS, WS_RESPONSE_STATUS,} from "../types/websocket/requestResponse.ts";
+import {receiveMessagesPage, receiveRealtimeMessage, setChatAreaError} from "../slices/chat_area/chatAreaSlice.ts";
 
 //Lấy ra dispatch đúng kiểu của app
 export const useAppDispatch = () => useDispatch<AppDispatch>();
@@ -137,6 +122,58 @@ export const useWebsocketServiceSubscriber = () => {
             }
         );
 
+        let lastRealtimeMessageId = 0;
+        const unsubSendChat = wsService.listenResponseEvent<SendChatSuccessData>(
+            WS_RESPONSE_EVENTS.SEND_CHAT,
+            (response) => {
+                if (response.status !== WS_RESPONSE_STATUS.SUCCESS) {
+                    console.error('Gửi tin nhắn thất bại:', response.mes);
+                    return;
+                }
+
+                const {data} = response;
+                const currentUser = store.getState().auth.userName;
+                const conversationName = data.type === 1
+                    ? data.to
+                    : data.to === currentUser
+                        ? data.name
+                        : data.to;
+                const selection = {
+                    name: conversationName,
+                    type: data.type === 1 ? 'ROOM' as const : 'PEOPLE' as const,
+                };
+                const selectedChat = store.getState().chatArea.selection;
+                const isSelected = selectedChat !== null
+                    && selectedChat.name === selection.name
+                    && selectedChat.type === selection.type;
+                const createAt = new Date().toISOString();
+                const id = Math.max(Date.now(), lastRealtimeMessageId + 1);
+                lastRealtimeMessageId = id;
+
+                dispatch(updateConversationRealtime({
+                    name: conversationName,
+                    type: data.type,
+                    actionTime: createAt,
+                    lastMessage: data.mes,
+                    hasUnread: !isSelected,
+                }));
+
+                if (isSelected) {
+                    dispatch(receiveRealtimeMessage({
+                        selection,
+                        message: {
+                            id,
+                            name: data.name,
+                            to: data.to,
+                            mes: data.mes,
+                            createAt,
+                            type: data.type,
+                        },
+                    }));
+                }
+            }
+        );
+
         return () => {
             loginUnsubscribe();
             reLoginUnsubscribe();
@@ -145,6 +182,7 @@ export const useWebsocketServiceSubscriber = () => {
             unsubscribeLogout();
             unsubGetMes();
             unsubGetRoom();
+            unsubSendChat();
         };
     }, [dispatch]);
 };
