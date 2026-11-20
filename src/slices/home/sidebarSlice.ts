@@ -51,6 +51,13 @@ const sidebarSlice = createSlice({
                 state.items.unshift(updated);//chen no len
             }
         },
+        markConversationRead: (state, action: PayloadAction<{name: string; type: 0 | 1}>) => {
+            const conversation = state.items.find(
+                (item) => item.name === action.payload.name && item.type === action.payload.type);
+            if (conversation) {
+                conversation.hasUnread = false;
+            }
+        },
         updateUserOnlineStatus: (state, action: PayloadAction<{
             name: string;
             isOnline?: boolean;
@@ -73,6 +80,7 @@ export const {
     setSidebarFilter,
     resetSidebar,
     updateConversationRealtime,
+    markConversationRead,
     updateUserOnlineStatus,
 } = sidebarSlice.actions;
 

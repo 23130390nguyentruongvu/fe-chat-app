@@ -3,16 +3,20 @@ import {ChatHeader} from './ChatHeader.tsx';
 import {MessageList} from './MessageList.tsx';
 import {ChatMessageInput} from './MessageInput.tsx';
 import NoChatSelect from './NoChatSelect.tsx';
-import {useAppSelector} from "../../../app/hooks.tsx";
-import {useEffect} from "react";
+import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
+import {useEffect, useRef} from "react";
 import {wsService} from "../../../websocketService.ts";
 import {WS_REQUEST_EVENTS} from "../../../types/websocket/requestResponse.ts";
+import {addOptimisticMessage} from "../../../slices/chat_area/chatAreaSlice.ts";
+import {updateConversationRealtime} from "../../../slices/home/sidebarSlice.ts";
 
 export default function ChatArea() {
+    const dispatch = useAppDispatch();
     const {selection, messages, roomMembers, error} = useAppSelector(
         (state) => state.chatArea
     );
     const currentUser = useAppSelector((state) => state.auth.userName) || "";
+    const lastOptimisticMessageId = useRef(0);
 
     //lay ra user hoac room tu sidebar home chua danh sach room hoac user
     const targetSidebarItem = useAppSelector(
@@ -42,11 +46,36 @@ export default function ChatArea() {
     }
 
     const handleSendMessage = (content: string) => {
-        wsService.send(WS_REQUEST_EVENTS.SEND_CHAT, {
+        const sent = wsService.send(WS_REQUEST_EVENTS.SEND_CHAT, {
             type: isRoom ? "room" : "people",
             to: selection.name,
             mes: content,
         });
+        if (!sent) return;
+
+        const createAt = new Date().toISOString();
+        const id = Math.max(Date.now(), lastOptimisticMessageId.current + 1);
+        lastOptimisticMessageId.current = id;
+        const messageType = isRoom ? 1 : 0;
+
+        dispatch(addOptimisticMessage({
+            selection,
+            message: {
+                id,
+                name: currentUser,
+                to: selection.name,
+                mes: content, createAt,
+                type: messageType,
+                localPending: true,
+            },
+        }));
+        dispatch(updateConversationRealtime({
+            name: selection.name,
+            type: messageType,
+            actionTime: createAt,
+            lastMessage: content,
+            hasUnread: false,
+        }));
     };
     console.log("render: " + messages)
 

@@ -3,7 +3,10 @@ import type { UserOrRoomData, ChatWithUserData } from '../websocket/payload';
 //Kế thưaf lại item được load về để hiện danh sách các user hoặc room tương ứng
 export interface SidebarConversation extends UserOrRoomData {
     lastMessage?: string;
+    hasUnread?: boolean;
     isOnline?: boolean;//dùng cho user type 0
 }
 
-export type ChatMessage = ChatWithUserData;
+export interface ChatMessage extends ChatWithUserData {
+    localPending?: boolean;
+}
