@@ -277,4 +277,166 @@
   font-size: 30px;
 }
 
+.discoverWrapper {
+  margin: 16px 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.discoverToggle {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: rgba(141, 163, 248, 0.16);
+  border: 1px solid rgba(141, 163, 248, 0.45);
+  border-radius: 9px;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.discoverToggle:hover {
+  background-color: rgba(141, 163, 248, 0.25);
+  border-color: #8da3f8;
+}
+
+.discoverToggleOpen {
+  border-color: #8da3f8;
+}
+
+.discoverTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.discoverTitleGroup i {
+  font-size: 15px;
+  color: #ffffff;
+}
+
+.discoverBody {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background-color: rgba(47, 45, 82, 0.55);
+  border: 1px solid rgba(167, 166, 197, 0.25);
+  border-radius: 10px;
+}
+
+.discoverInput {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  background-color: #2f2d52;
+  border: 1px solid rgba(141, 163, 248, 0.5);
+  border-radius: 8px;
+  outline: none;
+  color: #ffffff;
+  font-size: 13px;
+}
+.discoverInput::placeholder {
+  color: #a7a6c5;
+}
+.discoverInput:focus {
+  border-color: #8da3f8;
+}
+
+.discoverActionsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.roomCheckboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.roomCheckboxLabel input[type=checkbox] {
+  width: 16px;
+  height: 16px;
+  accent-color: #8da3f8;
+  cursor: pointer;
+}
+
+.discoverButtons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.createRoomBtn {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid rgba(167, 166, 197, 0.35);
+  border-radius: 8px;
+  background-color: transparent;
+  color: #a7a6c5;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.createRoomBtn:hover:not(:disabled) {
+  border-color: #8da3f8;
+  color: #ffffff;
+}
+.createRoomBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.enterBtn {
+  height: 34px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: 8px;
+  background-color: rgba(141, 163, 248, 0.55);
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.enterBtn:hover:not(:disabled) {
+  background-color: #8da3f8;
+}
+.enterBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.discoverHint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #a7a6c5;
+}
+
+.discoverError {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #f87171;
+}
+
 /*# sourceMappingURL=Sidebar.module.css.map */
