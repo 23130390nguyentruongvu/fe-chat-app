@@ -2,11 +2,38 @@ import {type TypedUseSelectorHook, useDispatch, useSelector} from "react-redux";
 import {store, type AppDispatch, type RootState} from "./store.tsx";
 import {useEffect} from "react";
 import {wsService} from "../websocketService.ts";
-import {authFailed, authSucceeded, KEY_RELOGIN_CODE, KEY_USER_NAME, registrationFailed, registrationSucceeded,} from "../slices/auth/authSlice.ts";
-import type {ChatWithRoomSuccessData,ChatWithUserData, LoginResponseData, SendChatSuccessData, UserOrRoomData} from "../types/websocket/payload.ts";
-import {setUserOrRoomList, updateConversationRealtime} from "../slices/home/sidebarSlice.ts";
-import {WS_RESPONSE_EVENTS, WS_RESPONSE_STATUS,} from "../types/websocket/requestResponse.ts";
-import {receiveMessagesPage, receiveRealtimeMessage, setChatAreaError} from "../slices/chat_area/chatAreaSlice.ts";
+import {
+    authFailed,
+    authSucceeded,
+    KEY_RELOGIN_CODE,
+    KEY_USER_NAME,
+    registrationFailed,
+    registrationSucceeded,
+} from "../slices/auth/authSlice.ts";
+import type {
+    CheckUserOnlineOrExistData,
+    ChatWithRoomSuccessData,
+    ChatWithUserData,
+    LoginResponseData,
+    SendChatSuccessData,
+    UserOrRoomData,
+} from "../types/websocket/payload.ts";
+import {
+    setUserOrRoomList,
+    updateConversationRealtime,
+} from "../slices/home/sidebarSlice.ts";
+import {WS_RESPONSE_EVENTS, WS_RESPONSE_STATUS} from "../types/websocket/requestResponse.ts";
+import {
+    receiveMessagesPage,
+    receiveRealtimeMessage,
+    selectChat,
+    setChatAreaError,
+} from "../slices/chat_area/chatAreaSlice.ts";
+import {
+    clearTargetName,
+    doneRequest,
+    failedRequest,
+} from "../slices/home/discoverSlice.ts";
 
 //Lấy ra dispatch đúng kiểu của app
 export const useAppDispatch = () => useDispatch<AppDispatch>();
@@ -57,6 +84,34 @@ export const useWebsocketServiceSubscriber = () => {
                 sessionStorage.removeItem(KEY_USER_NAME);
                 sessionStorage.removeItem(KEY_RELOGIN_CODE);
                 dispatch(authFailed(response.mes));
+            },
+        );
+
+        const unsubscribeCheckUserExist = wsService.listenResponseEvent<CheckUserOnlineOrExistData>(
+            WS_RESPONSE_EVENTS.CHECK_USER_EXIST,
+            (response) => {
+                if (response.status !== WS_RESPONSE_STATUS.SUCCESS) {
+                    dispatch(failedRequest(response.mes));
+                    return;
+                }
+
+                const targetName = store.getState().discoverSidebar.targetName.trim();
+                if (!response.data.status) {
+                    dispatch(failedRequest("Người dùng không tồn tại."));
+                    return;
+                }
+
+                dispatch(updateConversationRealtime({
+                    name: targetName,
+                    type: 0,
+                    actionTime: new Date().toISOString(),
+                    lastMessage: "",
+                    hasUnread: false,
+                    isOnline: false,
+                }));
+                dispatch(selectChat({name: targetName, type: "PEOPLE"}));
+                dispatch(doneRequest());
+                dispatch(clearTargetName());
             },
         );
 
@@ -184,6 +239,7 @@ export const useWebsocketServiceSubscriber = () => {
         return () => {
             loginUnsubscribe();
             reLoginUnsubscribe();
+            unsubscribeCheckUserExist();
             listenGetUserLst();
             unsubscribeRegister();
             unsubscribeLogout();
