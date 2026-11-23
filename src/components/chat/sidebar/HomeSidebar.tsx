@@ -10,6 +10,7 @@ import {
     type SidebarFilter,
 } from "../../../slices/home/sidebarSlice.ts";
 import {wsService} from "../../../websocketService.ts";
+import {DiscoverPanel} from "./DiscoverPanel.tsx";
 
 export default function HomeSidebar() {
     const dispatch = useAppDispatch();
@@ -66,10 +67,9 @@ export default function HomeSidebar() {
     return (
         <aside className={styles.sidebar} aria-label="Danh sách hội thoại">
             <SidebarHeader/>
-
+            <DiscoverPanel />
             <SearchUserOrRoom/>
             <ConversationFilters activeFilter={sidebarFilter} onChange={(filter) => dispatch(setSidebarFilter(filter))}/>
-
             <UserOrRoomList items={users} isLoading={false} searchKeyword={""}/>
         </aside>
     );
