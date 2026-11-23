@@ -14,6 +14,7 @@ import type {
     CheckUserOnlineOrExistData,
     ChatWithRoomSuccessData,
     ChatWithUserData,
+    CreateJoinRoomSuccessData,
     LoginResponseData,
     SendChatSuccessData,
     UserOrRoomData,
@@ -115,6 +116,27 @@ export const useWebsocketServiceSubscriber = () => {
             },
         );
 
+        const unsubscribeJoinRoom = wsService.listenResponseEvent<CreateJoinRoomSuccessData>(
+            WS_RESPONSE_EVENTS.JOIN_ROOM,
+            (response) => {
+                if (response.status !== WS_RESPONSE_STATUS.SUCCESS) {
+                    dispatch(failedRequest(response.mes));
+                    return;
+                }
+                const roomName = response.data.name;
+                dispatch(updateConversationRealtime({
+                    name: roomName,
+                    type: 1,
+                    actionTime: new Date().toISOString(),
+                    lastMessage: "",
+                    hasUnread: false,
+                }));
+                dispatch(selectChat({name: roomName, type: "ROOM"}));
+                dispatch(doneRequest());
+                dispatch(clearTargetName());
+            },
+        );
+
         const unsubscribeRegister = wsService.listenResponseEvent<string>(
             WS_RESPONSE_EVENTS.REGISTER,
             (response) => {
@@ -198,6 +220,7 @@ export const useWebsocketServiceSubscriber = () => {
             (response) => {
                 if (response.status !== WS_RESPONSE_STATUS.SUCCESS) {
                     console.error('Gửi tin nhắn thất bại:', response.mes);
+                    dispatch(setChatAreaError(response.mes));
                     return;
                 }
 
@@ -240,6 +263,7 @@ export const useWebsocketServiceSubscriber = () => {
             loginUnsubscribe();
             reLoginUnsubscribe();
             unsubscribeCheckUserExist();
+            unsubscribeJoinRoom();
             listenGetUserLst();
             unsubscribeRegister();
             unsubscribeLogout();

@@ -51,7 +51,7 @@ export default function ChatArea() {
             to: selection.name,
             mes: content,
         });
-        if (!sent) return;
+        if (!sent) return false;
 
         const createAt = new Date().toISOString();
         const id = Math.max(Date.now(), lastOptimisticMessageId.current + 1);
@@ -64,7 +64,8 @@ export default function ChatArea() {
                 id,
                 name: currentUser,
                 to: selection.name,
-                mes: content, createAt,
+                mes: content,
+                createAt,
                 type: messageType,
                 localPending: true,
             },
@@ -76,8 +77,8 @@ export default function ChatArea() {
             lastMessage: content,
             hasUnread: false,
         }));
+        return true;
     };
-    console.log("render: " + messages)
 
     return (
         <section className={styles.chatArea}>
@@ -88,15 +89,8 @@ export default function ChatArea() {
                 memberCount={isRoom ? roomMembers.length : null}
             />
 
-            {error ? (
-                <div className={styles.errorBanner}>{error}</div>
-            ) : (
-                <MessageList
-                    messages={messages}
-                    currentUser={currentUser}
-                    isRoom={isRoom}
-                />
-            )}
+            {error && <div className={styles.errorBanner}>{error}</div>}
+            <MessageList messages={messages} currentUser={currentUser} isRoom={isRoom}/>
 
             <ChatMessageInput
                 targetName={targetSidebarItem.name}

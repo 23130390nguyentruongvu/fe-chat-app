@@ -9,8 +9,8 @@ import {
 } from "../../../slices/home/discoverSlice.ts";
 import {useCallback, useMemo} from "react";
 import {wsService} from "../../../websocketService.ts";
-import {WS_RESPONSE_EVENTS} from "../../../types/websocket/requestResponse.ts";
-import type {CheckUserOnlineOrExistPayload} from "../../../types/websocket/payload.ts";
+import {WS_REQUEST_EVENTS} from "../../../types/websocket/requestResponse.ts";
+import type {CheckUserOnlineOrExistPayload, CreateJoinOutRoomPayload,} from "../../../types/websocket/payload.ts";
 
 export const DiscoverPanel = () => {
     const dispatch = useAppDispatch();
@@ -31,12 +31,17 @@ export const DiscoverPanel = () => {
         }
 
         if (isRoomMode) {
+            const payload: CreateJoinOutRoomPayload = {name};
+            dispatch(startRequest("JOIN_ROOM"));
+            if (!wsService.send(WS_REQUEST_EVENTS.JOIN_ROOM, payload)) {
+                dispatch(failedRequest("Không thể gửi yêu cầu tham gia phòng."));
+            }
             return;
         }
 
         const payload: CheckUserOnlineOrExistPayload = {user: name};
         dispatch(startRequest("CHECK_USER"));
-        if (!wsService.send(WS_RESPONSE_EVENTS.CHECK_USER_EXIST, payload)) {
+        if (!wsService.send(WS_REQUEST_EVENTS.CHAT_CHECK_USER_EXIST, payload)) {
             dispatch(failedRequest("Không thể gửi yêu cầu kiểm tra người dùng."));
         }
     }, [dispatch, isRoomMode, isSubmitting, targetName]);
