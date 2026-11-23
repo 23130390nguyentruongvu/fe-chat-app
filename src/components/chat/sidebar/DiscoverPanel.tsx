@@ -1,7 +1,16 @@
 import styles from "./styles/Sidebar.module.scss";
 import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
-import {setRoomMode, setTargetName, toggleExpanded} from "../../../slices/home/discoverSlice.ts";
+import {
+    failedRequest,
+    setRoomMode,
+    setTargetName,
+    startRequest,
+    toggleExpanded,
+} from "../../../slices/home/discoverSlice.ts";
 import {useCallback, useMemo} from "react";
+import {wsService} from "../../../websocketService.ts";
+import {WS_RESPONSE_EVENTS} from "../../../types/websocket/requestResponse.ts";
+import type {CheckUserOnlineOrExistPayload} from "../../../types/websocket/payload.ts";
 
 export const DiscoverPanel = () => {
     const dispatch = useAppDispatch();
@@ -12,6 +21,25 @@ export const DiscoverPanel = () => {
     const handleCreateRoom = useCallback(() => {
 
     }, []);
+
+    const handleSubmit = useCallback((event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        const name = targetName.trim();
+        if (!name || isSubmitting) {
+            return;
+        }
+
+        if (isRoomMode) {
+            return;
+        }
+
+        const payload: CheckUserOnlineOrExistPayload = {user: name};
+        dispatch(startRequest("CHECK_USER"));
+        if (!wsService.send(WS_RESPONSE_EVENTS.CHECK_USER_EXIST, payload)) {
+            dispatch(failedRequest("Không thể gửi yêu cầu kiểm tra người dùng."));
+        }
+    }, [dispatch, isRoomMode, isSubmitting, targetName]);
 
     return (
         <div className={styles.discoverWrapper}>
@@ -30,7 +58,7 @@ export const DiscoverPanel = () => {
 
             {/*Noi dung cua discover khi mo rong*/}
             {isExpanded && (
-                <form className={styles.discoverBody}>
+                <form className={styles.discoverBody} onSubmit={handleSubmit}>
                     <input
                         type="text"
                         className={styles.discoverInput}
