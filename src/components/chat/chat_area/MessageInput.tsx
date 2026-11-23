@@ -3,7 +3,7 @@ import styles from './styles/ChatArea.module.scss';
 
 interface MessageInputProps {
     targetName: string;
-    onSendMessage: (content: string) => void;
+    onSendMessage: (content: string) => boolean;
 }
 
 export const ChatMessageInput = (
@@ -15,8 +15,9 @@ export const ChatMessageInput = (
         const trimmed = text.trim();
         if (!trimmed) return;
 
-        onSendMessage(trimmed);
-        setText('');
+        if (onSendMessage(trimmed)) {
+            setText('');
+        }
     };
 
     return (
