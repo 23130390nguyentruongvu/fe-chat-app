@@ -9,6 +9,8 @@ import {wsService} from "../../../websocketService.ts";
 import {WS_REQUEST_EVENTS} from "../../../types/websocket/requestResponse.ts";
 import {addOptimisticMessage, clearPendingOutRoom, setChatAreaError, startLeavingRoom,} from "../../../slices/chat_area/chatAreaSlice.ts";
 import {updateConversationRealtime} from "../../../slices/home/sidebarSlice.ts";
+import {CALL_INVITE_PREFIX, generateCallInviteMessage, generateCallRoomID} from "../../../utils/zegoHelper.ts";
+import {startCall} from "../../../slices/video-call/videoCallSlice.ts";
 
 export default function ChatArea() {
     const dispatch = useAppDispatch();
@@ -85,11 +87,37 @@ export default function ChatArea() {
             name: selection.name,
             type: messageType,
             actionTime: createAt,
-            lastMessage: content,
+            lastMessage: content.startsWith(CALL_INVITE_PREFIX) ? "Video call" : content,
             hasUnread: false,
         }));
         return true;
     };
+
+    const handleStartVideoCall = () => {
+        if(!selection || !currentUser) return;
+
+        const callType = selection.type === "ROOM" ? "ROOM" : "PEOPLE";
+        const roomId = generateCallRoomID(callType, currentUser, selection.name);
+
+        handleSendMessage(
+            generateCallInviteMessage({
+                callType: callType,
+                caller: currentUser,
+                roomID: roomId,
+                target: selection.name,
+            })
+        );
+
+        dispatch(
+            startCall({
+                callType: callType,
+                roomID: roomId,
+                callerName: currentUser,
+                isCaller: true,
+                targetName: selection.name,
+            })
+        )
+    }
 
     return (
         <section className={styles.chatArea}>
@@ -99,6 +127,7 @@ export default function ChatArea() {
                 isOnline={targetSidebarItem.isOnline ?? false}
                 memberCount={isRoom ? roomMembers.length : null}
                 onLeaveRoom={handleLeaveRoom}
+                onStartVideoCall={handleStartVideoCall}
                 isLeavingRoom={pendingOutRoomName !== null}
             />
 

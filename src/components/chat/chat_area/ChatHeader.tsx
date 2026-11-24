@@ -9,10 +9,11 @@ interface ChatHeaderProps {
     memberCount?: number;
     onLeaveRoom?: () => void;
     isLeavingRoom?: boolean;
+    onStartVideoCall?: () => void;
 }
 
 export const ChatHeader = (
-    {memberCount, isRoom, isOnline, name, onLeaveRoom, isLeavingRoom}: ChatHeaderProps
+    {onStartVideoCall, memberCount, isRoom, isOnline, name, onLeaveRoom, isLeavingRoom}: ChatHeaderProps
 ) => {
     return (
         <header className={styles.chatHeader}>
@@ -45,6 +46,13 @@ export const ChatHeader = (
             </div>
 
             <div className={styles.headerActions}>
+                <button
+                    type="button"
+                    className={styles.actionBtn}
+                    title="Gọi video"
+                    onClick={onStartVideoCall}>
+                    <i className="fa-solid fa-video" />
+                </button>
                 {isRoom && (
                     <button type="button" title="Danh sách thành viên">
                         <i className="fa-solid fa-users" />

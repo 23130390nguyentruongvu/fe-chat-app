@@ -218,4 +218,39 @@
   background-color: #728cf3;
 }
 
+.callInviteCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 2px;
+  min-width: 180px;
+}
+
+.callInviteHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.joinCallBtn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  background-color: #10b981;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.joinCallBtn:hover:not(:disabled) {
+  background-color: #059669;
+}
+.joinCallBtn:disabled {
+  background-color: #64748b;
+  cursor: default;
+}
+
 /*# sourceMappingURL=ChatArea.module.css.map */

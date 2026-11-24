@@ -13,6 +13,7 @@ import {
 import styles from "./Home.module.scss";
 import {Outlet} from "react-router-dom";
 import {useState} from "react";
+import {VideoCallModal} from "../components/chat/video-call/VideoCallModal.tsx";
 
 export default function Home() {
     const dispatch = useAppDispatch();
@@ -64,6 +65,7 @@ export default function Home() {
                 <HomeSidebar/>
                 <Outlet />
             </div>
+            <VideoCallModal />
         </div>
     );
 }

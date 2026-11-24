@@ -39,6 +39,7 @@ import {
     doneRequest,
     failedRequest,
 } from "../slices/home/discoverSlice.ts";
+import {CALL_INVITE_PREFIX} from "../utils/zegoHelper.ts";
 
 //Lấy ra dispatch đúng kiểu của app
 export const useAppDispatch = () => useDispatch<AppDispatch>();
@@ -293,7 +294,7 @@ export const useWebsocketServiceSubscriber = () => {
                     name: conversationName,
                     type: data.type,
                     actionTime: createAt,
-                    lastMessage: data.mes,
+                    lastMessage: data.mes.startsWith(CALL_INVITE_PREFIX) ? "Video call" : data.mes,
                     hasUnread: !isSelected,
                 }));
 
