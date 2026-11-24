@@ -19,8 +19,17 @@ export const DiscoverPanel = () => {
 
     const isSubmitting = useMemo(() => pendingAction !== null, [pendingAction]);
     const handleCreateRoom = useCallback(() => {
+        const name = targetName.trim();
+        if (!name || isSubmitting) {
+            return;
+        }
 
-    }, []);
+        const payload: CreateJoinOutRoomPayload = {name};
+        dispatch(startRequest("CREATE_ROOM"));
+        if (!wsService.send(WS_REQUEST_EVENTS.CREATE_ROOM, payload)) {
+            dispatch(failedRequest("Không thể gửi yêu cầu tạo phòng."));
+        }
+    }, [dispatch, isSubmitting, targetName]);
 
     const handleSubmit = useCallback((event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
