@@ -8,10 +8,11 @@ interface ChatHeaderProps {
     isOnline?: boolean;
     memberCount?: number;
     onLeaveRoom?: () => void;
+    isLeavingRoom?: boolean;
 }
 
 export const ChatHeader = (
-    {memberCount, isRoom, isOnline, name, onLeaveRoom}: ChatHeaderProps
+    {memberCount, isRoom, isOnline, name, onLeaveRoom, isLeavingRoom}: ChatHeaderProps
 ) => {
     return (
         <header className={styles.chatHeader}>
@@ -55,7 +56,8 @@ export const ChatHeader = (
                         type="button"
                         title="Rời phòng"
                         className={styles.leaveRoomBtn}
-                        onClick={onLeaveRoom}>
+                        onClick={onLeaveRoom}
+                        disabled={isLeavingRoom}>
                         <i className="fa-solid fa-right-from-bracket" />
                     </button>
                 )}

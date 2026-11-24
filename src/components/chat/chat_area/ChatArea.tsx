@@ -4,15 +4,15 @@ import {MessageList} from './MessageList.tsx';
 import {ChatMessageInput} from './MessageInput.tsx';
 import NoChatSelect from './NoChatSelect.tsx';
 import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
-import {useEffect, useRef} from "react";
+import {useCallback, useEffect, useRef} from "react";
 import {wsService} from "../../../websocketService.ts";
 import {WS_REQUEST_EVENTS} from "../../../types/websocket/requestResponse.ts";
-import {addOptimisticMessage} from "../../../slices/chat_area/chatAreaSlice.ts";
+import {addOptimisticMessage, clearPendingOutRoom, setChatAreaError, startLeavingRoom,} from "../../../slices/chat_area/chatAreaSlice.ts";
 import {updateConversationRealtime} from "../../../slices/home/sidebarSlice.ts";
 
 export default function ChatArea() {
     const dispatch = useAppDispatch();
-    const {selection, messages, roomMembers, error} = useAppSelector(
+    const {selection, messages, roomMembers, error, pendingOutRoomName} = useAppSelector(
         (state) => state.chatArea
     );
     const currentUser = useAppSelector((state) => state.auth.userName) || "";
@@ -30,6 +30,17 @@ export default function ChatArea() {
             )
     );
     const isRoom = selection ? selection.type === "ROOM" : false;
+    const handleLeaveRoom = useCallback(() => {
+        if (selection?.type !== "ROOM" || pendingOutRoomName) {
+            return;
+        }
+
+        dispatch(startLeavingRoom(selection.name));
+        if (!wsService.send(WS_REQUEST_EVENTS.OUT_ROOM, {name: selection.name})) {
+            dispatch(clearPendingOutRoom());
+            dispatch(setChatAreaError("Không thể gửi yêu cầu rời phòng."));
+        }
+    }, [dispatch, pendingOutRoomName, selection]);
 
     useEffect(() => {
         if (!selection) return;
@@ -87,6 +98,8 @@ export default function ChatArea() {
                 isRoom={isRoom}
                 isOnline={targetSidebarItem.isOnline ?? false}
                 memberCount={isRoom ? roomMembers.length : null}
+                onLeaveRoom={handleLeaveRoom}
+                isLeavingRoom={pendingOutRoomName !== null}
             />
 
             {error && <div className={styles.errorBanner}>{error}</div>}

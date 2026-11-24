@@ -16,10 +16,12 @@ import type {
     ChatWithUserData,
     CreateJoinRoomSuccessData,
     LoginResponseData,
+    OutRoomSuccessData,
     SendChatSuccessData,
     UserOrRoomData,
 } from "../types/websocket/payload.ts";
 import {
+    removeConversation,
     setUserOrRoomList,
     updateConversationRealtime,
 } from "../slices/home/sidebarSlice.ts";
@@ -27,6 +29,8 @@ import {WS_RESPONSE_EVENTS, WS_RESPONSE_STATUS} from "../types/websocket/request
 import {
     receiveMessagesPage,
     receiveRealtimeMessage,
+    clearPendingOutRoom,
+    clearSelectedChat,
     selectChat,
     setChatAreaError,
 } from "../slices/chat_area/chatAreaSlice.ts";
@@ -158,6 +162,34 @@ export const useWebsocketServiceSubscriber = () => {
             },
         );
 
+        const unsubscribeOutRoom = wsService.listenResponseEvent<OutRoomSuccessData>(
+            WS_RESPONSE_EVENTS.OUT_ROOM,
+            (response) => {
+                const {pendingOutRoomName, selection} = store.getState().chatArea;
+                if (!pendingOutRoomName) {
+                    console.error("Nhận được phản hồi rời phòng nhưng không có yêu cầu đang chờ.");
+                    return;
+                }
+
+                if (response.status !== WS_RESPONSE_STATUS.SUCCESS) {
+                    if (selection?.type === "ROOM" && selection.name === pendingOutRoomName) {
+                        dispatch(setChatAreaError(response.mes));
+                    } else {
+                        console.error("Rời phòng thất bại:", response.mes);
+                    }
+                    dispatch(clearPendingOutRoom());
+                    return;
+                }
+
+                dispatch(removeConversation({name: pendingOutRoomName, type: 1}));
+                if (selection?.type === "ROOM" && selection.name === pendingOutRoomName) {
+                    dispatch(clearSelectedChat());
+                } else {
+                    dispatch(clearPendingOutRoom());
+                }
+            },
+        );
+
         const unsubscribeRegister = wsService.listenResponseEvent<string>(
             WS_RESPONSE_EVENTS.REGISTER,
             (response) => {
@@ -286,6 +318,7 @@ export const useWebsocketServiceSubscriber = () => {
             unsubscribeCheckUserExist();
             unsubscribeJoinRoom();
             unsubscribeCreateRoom();
+            unsubscribeOutRoom();
             listenGetUserLst();
             unsubscribeRegister();
             unsubscribeLogout();

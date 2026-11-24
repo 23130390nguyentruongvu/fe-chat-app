@@ -22,6 +22,7 @@ interface ChatAreaState {
     hasMore: boolean;
     isLoading: boolean;
     error: string | null;
+    pendingOutRoomName: string | null;
 }
 
 const initialChatAreaState: ChatAreaState = {
@@ -32,6 +33,7 @@ const initialChatAreaState: ChatAreaState = {
     hasMore: true,
     isLoading: false,
     error: null,
+    pendingOutRoomName: null,
 };
 
 const chatAreaSlice = createSlice({
@@ -56,6 +58,14 @@ const chatAreaSlice = createSlice({
             state.hasMore = true;
             state.isLoading = false;
             state.error = null;
+            state.pendingOutRoomName = null;
+        },
+        startLeavingRoom: (state, action: PayloadAction<string>) => {
+            state.pendingOutRoomName = action.payload;
+            state.error = null;
+        },
+        clearPendingOutRoom: (state) => {
+            state.pendingOutRoomName = null;
         },
         //Khi cuon len thi loading + tang page
         startLoadMore: (state) => {
@@ -173,6 +183,8 @@ const chatAreaSlice = createSlice({
 export const {
     selectChat,
     clearSelectedChat,
+    startLeavingRoom,
+    clearPendingOutRoom,
     startLoadMore,
     receiveMessagesPage,
     addOptimisticMessage,
