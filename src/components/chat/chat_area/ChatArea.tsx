@@ -3,6 +3,7 @@ import {ChatHeader} from './ChatHeader.tsx';
 import {MessageList} from './MessageList.tsx';
 import {ChatMessageInput} from './MessageInput.tsx';
 import NoChatSelect from './NoChatSelect.tsx';
+import UserOrRoomItem from "../sidebar/UserItem.tsx";
 import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
 import {useCallback, useEffect, useRef, useState} from "react";
 import {wsService} from "../../../websocketService.ts";
@@ -71,6 +72,22 @@ export default function ChatArea() {
 
     const isMembersPopupOpen =
         isRoom && membersPopupRoomName === selection.name;
+    const roomMemberItems = roomMembers.flatMap((member) => {
+        if (!member.name) {
+            return [];
+        }
+
+        return [{
+            id: member.id,
+            userOrRoom: {
+                name: member.name,
+                type: 0 as const,
+                actionTime: "",
+                lastMessage: "",
+                hasUnread: false,
+            },
+        }];
+    });
 
     const handleSendMessage = (content: string) => {
         const sent = wsService.send(WS_REQUEST_EVENTS.SEND_CHAT, {
@@ -153,10 +170,20 @@ export default function ChatArea() {
                     className={styles.membersPopup}
                     role="dialog"
                     aria-label={`Thành viên phòng ${selection.name}`}>
-                    <h2 className={styles.membersPopupTitle}>Thành viên</h2>
-                    <p className={styles.membersPopupCount}>
-                        {roomMembers.length} thành viên
-                    </p>
+                    <div className={styles.membersPopupHeader}>
+                        <h2 className={styles.membersPopupTitle}>Thành viên</h2>
+                        <p className={styles.membersPopupCount}>
+                            {roomMembers.length} thành viên
+                        </p>
+                    </div>
+                    <div className={styles.membersPopupList}>
+                        {roomMemberItems.map(({id, userOrRoom}) => (
+                            <UserOrRoomItem
+                                key={id}
+                                userOrRoom={userOrRoom}
+                            />
+                        ))}
+                    </div>
                 </div>
             )}
 
