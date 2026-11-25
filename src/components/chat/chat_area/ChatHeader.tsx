@@ -9,10 +9,23 @@ interface ChatHeaderProps {
     memberCount?: number;
     onLeaveRoom?: () => void;
     isLeavingRoom?: boolean;
+    onStartVideoCall?: () => void;
+    onToggleMembersPopup?: () => void;
+    isMembersPopupOpen?: boolean;
 }
 
 export const ChatHeader = (
-    {memberCount, isRoom, isOnline, name, onLeaveRoom, isLeavingRoom}: ChatHeaderProps
+    {
+        onStartVideoCall,
+        memberCount,
+        isRoom,
+        isOnline,
+        name,
+        onLeaveRoom,
+        isLeavingRoom,
+        onToggleMembersPopup,
+        isMembersPopupOpen = false,
+    }: ChatHeaderProps
 ) => {
     return (
         <header className={styles.chatHeader}>
@@ -45,8 +58,20 @@ export const ChatHeader = (
             </div>
 
             <div className={styles.headerActions}>
+                <button
+                    type="button"
+                    className={styles.actionBtn}
+                    title="Gọi video"
+                    onClick={onStartVideoCall}>
+                    <i className="fa-solid fa-video" />
+                </button>
                 {isRoom && (
-                    <button type="button" title="Danh sách thành viên">
+                    <button
+                        type="button"
+                        title="Danh sách thành viên"
+                        aria-expanded={isMembersPopupOpen}
+                        aria-controls={isMembersPopupOpen ? "room-members-popup" : undefined}
+                        onClick={onToggleMembersPopup}>
                         <i className="fa-solid fa-users" />
                     </button>
                 )}
