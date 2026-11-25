@@ -3,8 +3,9 @@ import {ChatHeader} from './ChatHeader.tsx';
 import {MessageList} from './MessageList.tsx';
 import {ChatMessageInput} from './MessageInput.tsx';
 import NoChatSelect from './NoChatSelect.tsx';
+import UserOrRoomItem from "../sidebar/UserItem.tsx";
 import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
-import {useCallback, useEffect, useRef} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 import {wsService} from "../../../websocketService.ts";
 import {WS_REQUEST_EVENTS} from "../../../types/websocket/requestResponse.ts";
 import {addOptimisticMessage, clearPendingOutRoom, setChatAreaError, startLeavingRoom,} from "../../../slices/chat_area/chatAreaSlice.ts";
@@ -19,6 +20,7 @@ export default function ChatArea() {
     );
     const currentUser = useAppSelector((state) => state.auth.userName) || "";
     const lastOptimisticMessageId = useRef(0);
+    const [membersPopupRoomName, setMembersPopupRoomName] = useState<string | null>(null);
 
     //lay ra user hoac room tu sidebar home chua danh sach room hoac user
     const targetSidebarItem = useAppSelector(
@@ -44,6 +46,16 @@ export default function ChatArea() {
         }
     }, [dispatch, pendingOutRoomName, selection]);
 
+    const handleToggleMembersPopup = useCallback(() => {
+        if (selection?.type !== "ROOM") {
+            return;
+        }
+
+        setMembersPopupRoomName((currentRoomName) =>
+            currentRoomName === selection.name ? null : selection.name
+        );
+    }, [selection]);
+
     useEffect(() => {
         if (!selection) return;
         //thuc hien load trang dau tien
@@ -57,6 +69,26 @@ export default function ChatArea() {
     if (!selection) {
         return <NoChatSelect/>;
     }
+
+    const isMembersPopupOpen =
+        isRoom && membersPopupRoomName === selection.name;
+    const roomMemberItems = roomMembers.flatMap((member) => {
+        if (!member.name) {
+            return [];
+        }
+
+        return [{
+            id: member.id,
+            userOrRoom: {
+                name: member.name,
+                type: 0 as const,
+                actionTime: "",
+                lastMessage: "",
+                hasUnread: false,
+            },
+        }];
+    });
+    const targetName = targetSidebarItem?.name ?? selection.name;
 
     const handleSendMessage = (content: string) => {
         const sent = wsService.send(WS_REQUEST_EVENTS.SEND_CHAT, {
@@ -122,20 +154,45 @@ export default function ChatArea() {
     return (
         <section className={styles.chatArea}>
             <ChatHeader
-                name={targetSidebarItem.name}
+                name={targetName}
                 isRoom={isRoom}
-                isOnline={targetSidebarItem.isOnline ?? false}
+                isOnline={targetSidebarItem?.isOnline ?? false}
                 memberCount={isRoom ? roomMembers.length : null}
                 onLeaveRoom={handleLeaveRoom}
                 onStartVideoCall={handleStartVideoCall}
                 isLeavingRoom={pendingOutRoomName !== null}
+                onToggleMembersPopup={handleToggleMembersPopup}
+                isMembersPopupOpen={isMembersPopupOpen}
             />
+
+            {isMembersPopupOpen && (
+                <div
+                    id="room-members-popup"
+                    className={styles.membersPopup}
+                    role="dialog"
+                    aria-label={`Thành viên phòng ${selection.name}`}>
+                    <div className={styles.membersPopupHeader}>
+                        <h2 className={styles.membersPopupTitle}>Thành viên</h2>
+                        <p className={styles.membersPopupCount}>
+                            {roomMembers.length} thành viên
+                        </p>
+                    </div>
+                    <div className={styles.membersPopupList}>
+                        {roomMemberItems.map(({id, userOrRoom}) => (
+                            <UserOrRoomItem
+                                key={id}
+                                userOrRoom={userOrRoom}
+                            />
+                        ))}
+                    </div>
+                </div>
+            )}
 
             {error && <div className={styles.errorBanner}>{error}</div>}
             <MessageList messages={messages} currentUser={currentUser} isRoom={isRoom}/>
 
             <ChatMessageInput
-                targetName={targetSidebarItem.name}
+                targetName={targetName}
                 onSendMessage={handleSendMessage}
             />
         </section>
