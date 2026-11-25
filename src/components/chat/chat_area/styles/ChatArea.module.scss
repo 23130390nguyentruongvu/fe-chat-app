@@ -12,13 +12,15 @@
 
 .membersPopup {
   position: absolute;
-  top: 68px;
+  top: 50px;
   right: 68px;
   z-index: 10;
+  display: flex;
+  flex-direction: column;
   width: min(320px, calc(100% - 32px));
   max-height: 60vh;
   padding: 16px;
-  overflow-y: auto;
+  overflow: hidden;
   box-sizing: border-box;
   background-color: $chat-header-bg;
   border: 1px solid rgba(167, 166, 197, 0.25);
@@ -27,16 +29,46 @@
   color: $chat-header-text;
 }
 
+.membersPopupHeader {
+  margin: -16px -16px 0;
+  padding: 16px;
+  background-color: $sidebar-header-bg;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 .membersPopupTitle {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
+  color: $sidebar-text;
 }
 
 .membersPopupCount {
   margin: 6px 0 0;
   color: $sidebar-text-sub;
   font-size: 12px;
+}
+
+.membersPopupList {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  margin: 12px -8px -8px;
+  overflow-y: auto;
+
+  scrollbar-width: thin;
+  scrollbar-color: $sidebar-text-sub transparent;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: $sidebar-text-sub;
+    border-radius: 10px;
+  }
 }
 
 .chatHeader {
