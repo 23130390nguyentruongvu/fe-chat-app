@@ -39,8 +39,8 @@ import {
     doneRequest,
     failedRequest,
 } from "../slices/home/discoverSlice.ts";
+import {formatActionTime} from "../utils/FormatDateUtils.ts";
 import {CALL_INVITE_PREFIX} from "../utils/zegoHelper.ts";
-
 //Lấy ra dispatch đúng kiểu của app
 export const useAppDispatch = () => useDispatch<AppDispatch>();
 
@@ -217,7 +217,11 @@ export const useWebsocketServiceSubscriber = () => {
             WS_RESPONSE_EVENTS.GET_USER_LIST,
             response => {
                 if (response.status === WS_RESPONSE_STATUS.SUCCESS) {
-                    dispatch(setUserOrRoomList(response.data));
+                    const conversations = response.data.map((conversation) => ({
+                        ...conversation,
+                        actionTime: formatActionTime(conversation.actionTime),
+                    }));
+                    dispatch(setUserOrRoomList(conversations));
                 }
             }
         );
