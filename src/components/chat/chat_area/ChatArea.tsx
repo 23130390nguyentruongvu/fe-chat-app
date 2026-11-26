@@ -39,6 +39,10 @@ export default function ChatArea() {
             return;
         }
 
+        if (!window.confirm(`Bạn có chắc chắn muốn rời khỏi phòng "${selection.name}" không?`)) {
+            return;
+        }
+
         dispatch(startLeavingRoom(selection.name));
         if (!wsService.send(WS_REQUEST_EVENTS.OUT_ROOM, {name: selection.name})) {
             dispatch(clearPendingOutRoom());

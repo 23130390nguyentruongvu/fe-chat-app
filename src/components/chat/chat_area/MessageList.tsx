@@ -6,6 +6,7 @@ import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
 import {startLoadMore} from "../../../slices/chat_area/chatAreaSlice.ts";
 import {wsService} from "../../../websocketService.ts";
 import {WS_REQUEST_EVENTS} from "../../../types/websocket/requestResponse.ts";
+import {formatActionTime} from "../../../utils/FormatDateUtils.ts";
 
 interface MessageListProps {
     messages: ChatMessage[];
@@ -69,7 +70,7 @@ export const MessageList = (
             {messages.map((msg) => (
                 <MessageItem
                     key={`${msg.id}-${msg.createAt}`}
-                    message={msg}
+                    message={{...msg, createAt: formatActionTime(msg.createAt)}}
                     isMine={msg.name === currentUser}
                     isRoom={isRoom}
                 />
