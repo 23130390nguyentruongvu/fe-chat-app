@@ -11,6 +11,7 @@ import {wsService} from "../websocketService.ts";
 import type {RegisterPayload} from "../types/websocket/payload.ts";
 import {PATHS} from "../routers/pathRoutes.ts";
 import {WS_REQUEST_EVENTS} from "../types/websocket/requestResponse.ts";
+import {validateRegistrationPassword} from "../utils/PasswordUtils.ts";
 import "../styles/register.scss";
 
 export default function Register() {
@@ -38,8 +39,9 @@ export default function Register() {
         const pass = String(formData.get('password') ?? '');
         const confirmPassword = String(formData.get('confirmPassword') ?? '');
 
-        if (pass !== confirmPassword) {
-            dispatch(registrationFailed('Mật khẩu xác nhận không khớp.'));
+        const passwordError = validateRegistrationPassword(pass, confirmPassword);
+        if (passwordError) {
+            dispatch(registrationFailed(passwordError));
             return;
         }
 
