@@ -4,7 +4,7 @@ import '../styles/login.scss';
 import Loading from "../components/common/Loading.tsx";
 import {useAppDispatch, useAppSelector} from "../app/hooks.tsx";
 import {store} from "../app/store.tsx";
-import {wsService} from "../websocketService.ts";
+import {wsService} from "../services/websocketService.ts";
 import {authFailed, AUTH_STATUS, KEY_RELOGIN_CODE, KEY_USER_NAME, loginStarted,} from "../slices/auth/authSlice.ts";
 import {PATHS} from "../routers/pathRoutes.ts";
 import { WS_REQUEST_EVENTS } from "../types/websocket/requestResponse.ts";

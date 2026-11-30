@@ -7,7 +7,7 @@ import {
     registrationFailed,
     registrationStarted,
 } from "../slices/auth/authSlice.ts";
-import {wsService} from "../websocketService.ts";
+import {wsService} from "../services/websocketService.ts";
 import type {RegisterPayload} from "../types/websocket/payload.ts";
 import {PATHS} from "../routers/pathRoutes.ts";
 import {WS_REQUEST_EVENTS} from "../types/websocket/requestResponse.ts";

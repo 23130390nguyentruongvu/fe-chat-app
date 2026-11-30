@@ -8,7 +8,7 @@ import {
     toggleExpanded,
 } from "../../../slices/home/discoverSlice.ts";
 import {useCallback, useMemo} from "react";
-import {wsService} from "../../../websocketService.ts";
+import {wsService} from "../../../services/websocketService.ts";
 import {WS_REQUEST_EVENTS} from "../../../types/websocket/requestResponse.ts";
 import type {CheckUserOnlineOrExistPayload, CreateJoinOutRoomPayload,} from "../../../types/websocket/payload.ts";
 

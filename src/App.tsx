@@ -1,7 +1,7 @@
 import './styles/main.scss';
 import {useWebsocketServiceSubscriber} from "./app/hooks.tsx";
 import {useEffect} from "react";
-import {wsService} from "./websocketService.ts";
+import {wsService} from "./services/websocketService.ts";
 import {useAppDispatch, useAppSelector} from "./app/hooks.tsx";
 import {
     AUTH_STATUS,
