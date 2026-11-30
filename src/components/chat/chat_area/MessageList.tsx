@@ -4,7 +4,7 @@ import styles from './styles/ChatArea.module.scss';
 import {MessageItem} from "./MessageItem.tsx";
 import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
 import {startLoadMore} from "../../../slices/chat_area/chatAreaSlice.ts";
-import {wsService} from "../../../websocketService.ts";
+import {wsService} from "../../../services/websocketService.ts";
 import {WS_REQUEST_EVENTS} from "../../../types/websocket/requestResponse.ts";
 import {formatActionTime} from "../../../utils/FormatDateUtils.ts";
 

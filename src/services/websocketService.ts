@@ -3,9 +3,9 @@ import type {
     WsRequestEvent,
     WsResponse,
     WsResponseEvent
-} from "./types/websocket/requestResponse.ts";
-import {WS_ACTION, WS_RESPONSE_EVENTS} from "./types/websocket/requestResponse.ts";
-import type {CheckUserOnlineOrExistData} from "./types/websocket/payload.ts";
+} from "../types/websocket/requestResponse.ts";
+import {WS_ACTION, WS_RESPONSE_EVENTS} from "../types/websocket/requestResponse.ts";
+import type {CheckUserOnlineOrExistData} from "../types/websocket/payload.ts";
 
 const RECONNECT_WINDOW_MS = 2 * 60 * 60 * 1000;
 

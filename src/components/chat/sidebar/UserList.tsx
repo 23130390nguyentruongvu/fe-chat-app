@@ -3,7 +3,7 @@ import styles from "./styles/Sidebar.module.scss";
 import UserOrRoomItem from "./UserItem.tsx";
 import {useEffect} from "react";
 import {useDispatch} from "react-redux";
-import {wsService} from "../../../websocketService.ts";
+import {wsService} from "../../../services/websocketService.ts";
 import { WS_REQUEST_EVENTS } from "../../../types/websocket/requestResponse.ts";
 
 interface UserOrRoomListProps {

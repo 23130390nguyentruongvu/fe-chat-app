@@ -3,7 +3,7 @@ import HomeSidebar from "../components/chat/sidebar/HomeSidebar.tsx";
 import {useAppDispatch, useAppSelector} from "../app/hooks.tsx";
 import {authLoggedOut, KEY_RELOGIN_CODE, KEY_USER_NAME} from "../slices/auth/authSlice.ts";
 import {resetSidebar} from "../slices/home/sidebarSlice.ts";
-import {wsService} from "../websocketService.ts";
+import {wsService} from "../services/websocketService.ts";
 import {
     WS_REQUEST_EVENTS,
     WS_RESPONSE_EVENTS,

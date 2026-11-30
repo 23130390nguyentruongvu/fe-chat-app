@@ -1,7 +1,7 @@
 import {type TypedUseSelectorHook, useDispatch, useSelector} from "react-redux";
 import {store, type AppDispatch, type RootState} from "./store.tsx";
 import {useEffect} from "react";
-import {wsService} from "../websocketService.ts";
+import {wsService} from "../services/websocketService.ts";
 import {
     authFailed,
     authSucceeded,

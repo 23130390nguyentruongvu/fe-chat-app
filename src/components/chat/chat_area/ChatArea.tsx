@@ -6,7 +6,7 @@ import NoChatSelect from './NoChatSelect.tsx';
 import UserOrRoomItem from "../sidebar/UserItem.tsx";
 import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
 import {useCallback, useEffect, useRef, useState} from "react";
-import {wsService} from "../../../websocketService.ts";
+import {wsService} from "../../../services/websocketService.ts";
 import {WS_REQUEST_EVENTS} from "../../../types/websocket/requestResponse.ts";
 import {addOptimisticMessage, clearPendingOutRoom, setChatAreaError, startLeavingRoom,} from "../../../slices/chat_area/chatAreaSlice.ts";
 import {updateConversationRealtime} from "../../../slices/home/sidebarSlice.ts";

@@ -9,7 +9,7 @@ import {
     updateUserOnlineStatus,
     type SidebarFilter,
 } from "../../../slices/home/sidebarSlice.ts";
-import {wsService} from "../../../websocketService.ts";
+import {wsService} from "../../../services/websocketService.ts";
 import {DiscoverPanel} from "./DiscoverPanel.tsx";
 
 export default function HomeSidebar() {
