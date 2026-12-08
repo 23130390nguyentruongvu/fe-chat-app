@@ -8,7 +8,15 @@ import {type ChatSelection, selectChat} from "../../../slices/chat_area/chatArea
 import {markConversationRead} from "../../../slices/home/sidebarSlice.ts";
 import {formatActionTime} from "../../../utils/FormatDateUtils.ts";
 
-export default function UserOrRoomItem({userOrRoom}: {userOrRoom: SidebarConversation}) {
+export default function UserOrRoomItem({
+    userOrRoom,
+    isCurrentUser = false,
+    isHost = false,
+}: {
+    userOrRoom: SidebarConversation;
+    isCurrentUser?: boolean;
+    isHost?: boolean;
+}) {
     const dispatch = useAppDispatch();
     const selection = useAppSelector((state) => state.chatArea.selection);
     const isSelected = selection?.name === userOrRoom.name &&
@@ -47,8 +55,12 @@ export default function UserOrRoomItem({userOrRoom}: {userOrRoom: SidebarConvers
             </div>
 
             <div className={styles.userInfo}>
+                {isHost && <span className={styles.roomHostLabel}>Chủ phòng</span>}
                 <div className={styles.userTopRow}>
-                    <span className={`${styles.userName} ${userOrRoom.hasUnread ? styles.unread : ""}`}>{userOrRoom.name}</span>
+                    <span className={styles.userNameGroup}>
+                        <span className={`${styles.userName} ${userOrRoom.hasUnread ? styles.unread : ""}`}>{userOrRoom.name}</span>
+                        {isCurrentUser && <span className={styles.currentUserLabel}>(bạn)</span>}
+                    </span>
                     <span className={styles.messageTime}>{formatActionTime(userOrRoom.actionTime)}</span>
                 </div>
                 <p className={`${styles.lastMessage} ${userOrRoom.hasUnread ? styles.unread : ""}`}>{userOrRoom.lastMessage !== null ? userOrRoom.lastMessage : ""}</p>

@@ -33,6 +33,8 @@ import {
     clearSelectedChat,
     selectChat,
     setChatAreaError,
+    setRoomLeaveError,
+    type RoomMember,
 } from "../slices/chat_area/chatAreaSlice.ts";
 import {
     clearTargetName,
@@ -173,11 +175,7 @@ export const useWebsocketServiceSubscriber = () => {
                 }
 
                 if (response.status !== WS_RESPONSE_STATUS.SUCCESS) {
-                    if (selection?.type === "ROOM" && selection.name === pendingOutRoomName) {
-                        dispatch(setChatAreaError(response.mes));
-                    } else {
-                        console.error("Rời phòng thất bại:", response.mes);
-                    }
+                    dispatch(setRoomLeaveError(response.mes));
                     dispatch(clearPendingOutRoom());
                     return;
                 }
@@ -262,10 +260,16 @@ export const useWebsocketServiceSubscriber = () => {
                     if (!responseBelongsToSelection) {
                         return;
                     }
+                    const roomMembers: RoomMember[] = response.data.userList.map<RoomMember>((item) => {
+                        return {
+                            ...item,
+                            isHost: response.data.own === item.name
+                        }
+                    });
                     dispatch(
                         receiveMessagesPage({
                             messages: response.data.chatData,
-                            members: response.data.userList,
+                            members: roomMembers,
                         })
                     );
                 }

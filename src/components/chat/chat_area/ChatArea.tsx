@@ -8,7 +8,7 @@ import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
 import {useCallback, useEffect, useRef, useState} from "react";
 import {wsService} from "../../../services/websocketService.ts";
 import {WS_REQUEST_EVENTS} from "../../../types/websocket/requestResponse.ts";
-import {addOptimisticMessage, clearPendingOutRoom, setChatAreaError, startLeavingRoom,} from "../../../slices/chat_area/chatAreaSlice.ts";
+import {addOptimisticMessage, clearPendingOutRoom, setRoomLeaveError, startLeavingRoom,} from "../../../slices/chat_area/chatAreaSlice.ts";
 import {updateConversationRealtime} from "../../../slices/home/sidebarSlice.ts";
 import {CALL_INVITE_PREFIX, generateCallInviteMessage, generateCallRoomID} from "../../../utils/zegoHelper.ts";
 import {startCall} from "../../../slices/video-call/videoCallSlice.ts";
@@ -46,7 +46,7 @@ export default function ChatArea() {
         dispatch(startLeavingRoom(selection.name));
         if (!wsService.send(WS_REQUEST_EVENTS.OUT_ROOM, {name: selection.name})) {
             dispatch(clearPendingOutRoom());
-            dispatch(setChatAreaError("Không thể gửi yêu cầu rời phòng."));
+            dispatch(setRoomLeaveError("Không thể gửi yêu cầu rời phòng."));
         }
     }, [dispatch, pendingOutRoomName, selection]);
 
@@ -83,6 +83,8 @@ export default function ChatArea() {
 
         return [{
             id: member.id,
+            isHost: member.isHost,
+            isCurrentUser: member.name === currentUser,
             userOrRoom: {
                 name: member.name,
                 type: 0 as const,
@@ -182,10 +184,12 @@ export default function ChatArea() {
                         </p>
                     </div>
                     <div className={styles.membersPopupList}>
-                        {roomMemberItems.map(({id, userOrRoom}) => (
+                        {roomMemberItems.map(({id, userOrRoom, isHost, isCurrentUser}) => (
                             <UserOrRoomItem
                                 key={id}
                                 userOrRoom={userOrRoom}
+                                isHost={isHost}
+                                isCurrentUser={isCurrentUser}
                             />
                         ))}
                     </div>

@@ -3,6 +3,7 @@ import HomeSidebar from "../components/chat/sidebar/HomeSidebar.tsx";
 import {useAppDispatch, useAppSelector} from "../app/hooks.tsx";
 import {authLoggedOut, KEY_RELOGIN_CODE, KEY_USER_NAME} from "../slices/auth/authSlice.ts";
 import {resetSidebar} from "../slices/home/sidebarSlice.ts";
+import {clearRoomLeaveError} from "../slices/chat_area/chatAreaSlice.ts";
 import {wsService} from "../services/websocketService.ts";
 import {
     WS_REQUEST_EVENTS,
@@ -18,6 +19,7 @@ import {VideoCallModal} from "../components/chat/video-call/VideoCallModal.tsx";
 export default function Home() {
     const dispatch = useAppDispatch();
     const username = useAppSelector((state) => state.auth.userName);
+    const roomLeaveError = useAppSelector((state) => state.chatArea.roomLeaveError);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
 
     const handleLogout = async () => {
@@ -56,11 +58,23 @@ export default function Home() {
         sessionStorage.removeItem(KEY_RELOGIN_CODE);
         dispatch(authLoggedOut());
         dispatch(resetSidebar());
+        dispatch(clearRoomLeaveError());
     };
 
     return (
         <div className={styles.home}>
             <Header username={username} onLogout={handleLogout} isLoggingOut={isLoggingOut}/>
+            {roomLeaveError && (
+                <div className={styles.roomLeaveError} role="alert">
+                    <span>{roomLeaveError}</span>
+                    <button
+                        type="button"
+                        aria-label="Đóng thông báo lỗi"
+                        onClick={() => dispatch(clearRoomLeaveError())}>
+                        ×
+                    </button>
+                </div>
+            )}
             <div className={styles.content}>
                 <HomeSidebar/>
                 <Outlet />

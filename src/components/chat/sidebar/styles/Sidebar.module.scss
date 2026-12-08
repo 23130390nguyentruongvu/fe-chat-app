@@ -256,7 +256,18 @@
   gap: 8px;
 }
 
+.userNameGroup {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  overflow: hidden;
+  gap: 5px;
+}
+
 .userName {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -264,6 +275,22 @@
   font-size: 14px;
   font-weight: 600;
   color: $sidebar-text;
+}
+
+.currentUserLabel {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: $sidebar-text-sub;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.roomHostLabel {
+  display: block;
+  margin-bottom: 2px;
+  color: $color-primary;
+  font-size: 10px;
+  font-weight: 600;
 }
 
 .messageTime {

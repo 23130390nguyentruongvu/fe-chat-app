@@ -12,6 +12,7 @@ export interface ChatSelection {
 export interface RoomMember {
     id: number;
     name?: string;
+    isHost: boolean;
 }
 
 interface ChatAreaState {
@@ -22,6 +23,7 @@ interface ChatAreaState {
     hasMore: boolean;
     isLoading: boolean;
     error: string | null;
+    roomLeaveError: string | null;
     pendingOutRoomName: string | null;
 }
 
@@ -33,6 +35,7 @@ const initialChatAreaState: ChatAreaState = {
     hasMore: true,
     isLoading: false,
     error: null,
+    roomLeaveError: null,
     pendingOutRoomName: null,
 };
 
@@ -63,9 +66,16 @@ const chatAreaSlice = createSlice({
         startLeavingRoom: (state, action: PayloadAction<string>) => {
             state.pendingOutRoomName = action.payload;
             state.error = null;
+            state.roomLeaveError = null;
         },
         clearPendingOutRoom: (state) => {
             state.pendingOutRoomName = null;
+        },
+        setRoomLeaveError: (state, action: PayloadAction<string>) => {
+            state.roomLeaveError = action.payload;
+        },
+        clearRoomLeaveError: (state) => {
+            state.roomLeaveError = null;
         },
         //Khi cuon len thi loading + tang page
         startLoadMore: (state) => {
@@ -185,6 +195,8 @@ export const {
     clearSelectedChat,
     startLeavingRoom,
     clearPendingOutRoom,
+    setRoomLeaveError,
+    clearRoomLeaveError,
     startLoadMore,
     receiveMessagesPage,
     addOptimisticMessage,
