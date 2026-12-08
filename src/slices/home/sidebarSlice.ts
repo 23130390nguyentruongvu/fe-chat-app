@@ -51,6 +51,18 @@ const sidebarSlice = createSlice({
                 state.items.unshift(updated);//chen no len
             }
         },
+        updateConversationLastMessage: (state, action: PayloadAction<{
+            name: string;
+            type: 0 | 1;
+            lastMessage: string;
+        }>) => {
+            const conversation = state.items.find(
+                (item) => item.name === action.payload.name && item.type === action.payload.type
+            );
+            if (conversation && !conversation.lastMessage) {
+                conversation.lastMessage = action.payload.lastMessage;
+            }
+        },
         removeConversation: (state, action: PayloadAction<{name: string; type: 0 | 1}>) => {
             state.items = state.items.filter(
                 (item) => item.name !== action.payload.name || item.type !== action.payload.type
@@ -85,6 +97,7 @@ export const {
     setSidebarFilter,
     resetSidebar,
     updateConversationRealtime,
+    updateConversationLastMessage,
     removeConversation,
     markConversationRead,
     updateUserOnlineStatus,
