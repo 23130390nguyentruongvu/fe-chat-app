@@ -17,7 +17,7 @@ import {
 import {updateConversationRealtime} from "../../../slices/home/sidebarSlice.ts";
 import {CALL_INVITE_PREFIX, generateCallInviteMessage, generateCallRoomID} from "../../../utils/zegoHelper.ts";
 import {startCall} from "../../../slices/video-call/videoCallSlice.ts";
-import {type UploadingTask, UploadProgressPopup} from "./UploadProgressPopup.tsx";
+import {type UploadingTask, UploadProgressPopup} from "../../common/UploadProgressPopup.tsx";
 import {uploadMediaToCloudinary} from "../../../services/cloudinaryService.ts";
 import {encryptMediaPayload} from "../../../utils/mediaCryptoHelper.ts";
 import type {SendChatPayload} from "../../../types/websocket/payload.ts";
@@ -139,7 +139,7 @@ export default function ChatArea() {
                     name: targetName,
                     actionTime: actionTime,
                     type: targetType === "ROOM" ? 1 : 0,
-                    lastMessage: "Media",
+                    lastMessage: "[Media]",
                     hasUnread: selection.name !== targetName,
                 })
             );
