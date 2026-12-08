@@ -33,6 +33,7 @@ import {
     clearSelectedChat,
     selectChat,
     setChatAreaError,
+    setRoomLeaveError,
     type RoomMember,
 } from "../slices/chat_area/chatAreaSlice.ts";
 import {
@@ -174,11 +175,7 @@ export const useWebsocketServiceSubscriber = () => {
                 }
 
                 if (response.status !== WS_RESPONSE_STATUS.SUCCESS) {
-                    if (selection?.type === "ROOM" && selection.name === pendingOutRoomName) {
-                        dispatch(setChatAreaError(response.mes));
-                    } else {
-                        console.error("Rời phòng thất bại:", response.mes);
-                    }
+                    dispatch(setRoomLeaveError(response.mes));
                     dispatch(clearPendingOutRoom());
                     return;
                 }
