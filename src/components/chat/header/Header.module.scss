@@ -9,9 +9,10 @@
 }
 
 .headerContent {
-  width: min(100% - 40px, 1170px);
+  width: 100%;
   min-height: 76px;
-  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -127,7 +128,7 @@
 
 @media (max-width: 640px) {
   .headerContent {
-    width: min(100% - 28px, 1170px);
+    padding: 0 14px;
     gap: 12px;
   }
 

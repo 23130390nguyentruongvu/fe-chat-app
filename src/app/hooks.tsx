@@ -289,6 +289,8 @@ export const useWebsocketServiceSubscriber = () => {
                 const {data} = response;
                 const currentUser = store.getState().auth.userName;
                 const conversationName = data.type === 1 ? data.to : data.to === currentUser ? data.name : data.to;
+                const messagePreview = data.mes.startsWith(CALL_INVITE_PREFIX) ? "Video call" : data.mes;
+                const senderLabel = data.name === currentUser ? "Bạn" : data.name;
                 const selection = {name: conversationName, type: data.type === 1 ? 'ROOM' as const : 'PEOPLE' as const,};
                 const selectedChat = store.getState().chatArea.selection;
                 const isSelected = selectedChat !== null
@@ -302,7 +304,7 @@ export const useWebsocketServiceSubscriber = () => {
                     name: conversationName,
                     type: data.type,
                     actionTime: createAt,
-                    lastMessage: data.mes.startsWith(CALL_INVITE_PREFIX) ? "Video call" : data.mes,
+                    lastMessage: `${senderLabel}: ${messagePreview}`,
                     hasUnread: !isSelected,
                 }));
 

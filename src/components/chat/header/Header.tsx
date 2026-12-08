@@ -10,7 +10,7 @@ interface HeaderProps {
 }
 
 export default function Header({
-    appName = "NLU Messaging",
+    appName = "APP CHAT",
     username,
     isOnline = true,
     isLoggingOut = false,
