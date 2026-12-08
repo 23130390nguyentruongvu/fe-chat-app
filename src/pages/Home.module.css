@@ -7,6 +7,26 @@
   background: #a3b8ff;
 }
 
+.roomLeaveError {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 20px;
+  background-color: #7f1d1d;
+  color: #fee2e2;
+  font-size: 13px;
+}
+
+.roomLeaveError button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
 .content {
   width: 100%;
   flex: 1;
