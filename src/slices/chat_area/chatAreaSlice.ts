@@ -12,6 +12,7 @@ export interface ChatSelection {
 export interface RoomMember {
     id: number;
     name?: string;
+    isHost: boolean;
 }
 
 interface ChatAreaState {

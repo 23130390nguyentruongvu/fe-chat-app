@@ -83,6 +83,8 @@ export default function ChatArea() {
 
         return [{
             id: member.id,
+            isHost: member.isHost,
+            isCurrentUser: member.name === currentUser,
             userOrRoom: {
                 name: member.name,
                 type: 0 as const,
@@ -182,10 +184,12 @@ export default function ChatArea() {
                         </p>
                     </div>
                     <div className={styles.membersPopupList}>
-                        {roomMemberItems.map(({id, userOrRoom}) => (
+                        {roomMemberItems.map(({id, userOrRoom, isHost, isCurrentUser}) => (
                             <UserOrRoomItem
                                 key={id}
                                 userOrRoom={userOrRoom}
+                                isHost={isHost}
+                                isCurrentUser={isCurrentUser}
                             />
                         ))}
                     </div>

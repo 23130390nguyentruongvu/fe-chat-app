@@ -33,6 +33,7 @@ import {
     clearSelectedChat,
     selectChat,
     setChatAreaError,
+    type RoomMember,
 } from "../slices/chat_area/chatAreaSlice.ts";
 import {
     clearTargetName,
@@ -262,10 +263,16 @@ export const useWebsocketServiceSubscriber = () => {
                     if (!responseBelongsToSelection) {
                         return;
                     }
+                    const roomMembers: RoomMember[] = response.data.userList.map<RoomMember>((item) => {
+                        return {
+                            ...item,
+                            isHost: response.data.own === item.name
+                        }
+                    });
                     dispatch(
                         receiveMessagesPage({
                             messages: response.data.chatData,
-                            members: response.data.userList,
+                            members: roomMembers,
                         })
                     );
                 }
