@@ -3,6 +3,7 @@ import type {ChatMessage} from "../../../types/chat/chat.ts";
 import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
 import {parseCallInvite} from "../../../utils/zegoHelper.ts";
  import {joinCall} from "../../../slices/video-call/videoCallSlice.ts";
+import {decryptMediaPayload} from "../../../utils/mediaCryptoHelper.ts";
 
 interface MessageItemProps {
     message: ChatMessage;
@@ -16,6 +17,7 @@ export const MessageItem = (
     const dispatch = useAppDispatch();
     const {isOpen, roomID: activeRoomID} = useAppSelector((state) => state.videoCall);
 
+    //Video call
     const callInvite = parseCallInvite(message.mes);
     //check user co dang o trong video call room nao khong
     const isCurrentlyInThisCall = isOpen && activeRoomID === callInvite?.roomID;
@@ -33,6 +35,9 @@ export const MessageItem = (
             })
         );
     }
+
+    //giai ma media
+    const mediaData = message.mes ? decryptMediaPayload(message.mes) : null;
 
     return (
         <div className={`${styles.messageRow} ${

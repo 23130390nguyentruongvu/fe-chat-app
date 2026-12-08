@@ -45,7 +45,7 @@ export const ChatMessageInput = (
                 ref={fileInputRef}
                 type="file"
                 hidden
-                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.txt"
+                accept="video/*, .pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.txt"
                 onChange={handleFileChange}/>
 
             <button
