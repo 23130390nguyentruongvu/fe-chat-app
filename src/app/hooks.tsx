@@ -23,9 +23,10 @@ import type {
 import {
     removeConversation,
     setUserOrRoomList,
+    updateConversationLastMessage,
     updateConversationRealtime,
 } from "../slices/home/sidebarSlice.ts";
-import {WS_RESPONSE_EVENTS, WS_RESPONSE_STATUS} from "../types/websocket/requestResponse.ts";
+import {WS_REQUEST_EVENTS, WS_RESPONSE_EVENTS, WS_RESPONSE_STATUS,} from "../types/websocket/requestResponse.ts";
 import {
     receiveMessagesPage,
     receiveRealtimeMessage,
@@ -220,6 +221,10 @@ export const useWebsocketServiceSubscriber = () => {
                         actionTime: formatActionTime(conversation.actionTime),
                     }));
                     dispatch(setUserOrRoomList(conversations));
+                    response.data.forEach((conversation) => {
+                        const event = conversation.type === 1 ? WS_REQUEST_EVENTS.CHAT_ROOM_GET_MES : WS_REQUEST_EVENTS.CHAT_PEOPLE_GET_MES;
+                        wsService.send(event, {name: conversation.name, page: 1});
+                    });
                 }
             }
         );
@@ -231,6 +236,22 @@ export const useWebsocketServiceSubscriber = () => {
                 //neu data troong response la array tuc no la danh sach
                 //message cua user
                 if (Array.isArray(response.data)) {
+                    const latestMessage = response.data.reduce<ChatWithUserData | null>(
+                        (latest, message) => !latest || message.id > latest.id ? message : latest,
+                        null,
+                    );
+                    if (latestMessage) {
+                        const currentUser = store.getState().auth.userName;
+                        const conversationName = latestMessage.name === currentUser ? latestMessage.to : latestMessage.name;
+                        const messagePreview = latestMessage.mes.startsWith(CALL_INVITE_PREFIX) ? "Video call" : latestMessage.mes;
+                        const senderLabel = latestMessage.name === currentUser ? "Bạn" : latestMessage.name;
+                        dispatch(updateConversationLastMessage({
+                            name: conversationName,
+                            type: 0,
+                            lastMessage: `${senderLabel}: ${messagePreview}`,
+                        }));
+                    }
+
                     const selection = store.getState().chatArea.selection;
                     const belongsToSelection = response.data.length === 0 || response.data.some(
                         (message) => message.name === selection?.name || message.to === selection?.name
@@ -252,6 +273,21 @@ export const useWebsocketServiceSubscriber = () => {
                 if (response.status === "error") {
                     dispatch(setChatAreaError(response.mes));
                 }else if(response.status === 'success') {
+                    const latestMessage = response.data.chatData.reduce<ChatWithUserData | null>(
+                        (latest, message) => !latest || message.id > latest.id ? message : latest,
+                        null,
+                    );
+                    if (latestMessage) {
+                        const currentUser = store.getState().auth.userName;
+                        const messagePreview = latestMessage.mes.startsWith(CALL_INVITE_PREFIX) ? "Video call" : latestMessage.mes;
+                        const senderLabel = latestMessage.name === currentUser ? "Bạn" : latestMessage.name;
+                        dispatch(updateConversationLastMessage({
+                            name: response.data.name,
+                            type: 1,
+                            lastMessage: `${senderLabel}: ${messagePreview}`,
+                        }));
+                    }
+
                     const selection = store.getState().chatArea.selection;
                     const responseBelongsToSelection =
                         selection?.type === "ROOM" &&
@@ -289,6 +325,8 @@ export const useWebsocketServiceSubscriber = () => {
                 const {data} = response;
                 const currentUser = store.getState().auth.userName;
                 const conversationName = data.type === 1 ? data.to : data.to === currentUser ? data.name : data.to;
+                const messagePreview = data.mes.startsWith(CALL_INVITE_PREFIX) ? "Video call" : data.mes;
+                const senderLabel = data.name === currentUser ? "Bạn" : data.name;
                 const selection = {name: conversationName, type: data.type === 1 ? 'ROOM' as const : 'PEOPLE' as const,};
                 const selectedChat = store.getState().chatArea.selection;
                 const isSelected = selectedChat !== null
@@ -302,7 +340,7 @@ export const useWebsocketServiceSubscriber = () => {
                     name: conversationName,
                     type: data.type,
                     actionTime: createAt,
-                    lastMessage: data.mes.startsWith(CALL_INVITE_PREFIX) ? "Video call" : data.mes,
+                    lastMessage: `${senderLabel}: ${messagePreview}`,
                     hasUnread: !isSelected,
                 }));
 
