@@ -5,6 +5,18 @@ import {ZegoUIKitPrebuilt} from "@zegocloud/zego-uikit-prebuilt";
 import {createZegoCallInstance} from "../../../utils/zegoHelper.ts";
 import {endCall, toggleMinimize} from "../../../slices/video-call/videoCallSlice.ts";
 
+const stopAllMediaTracks = (container: HTMLElement | null) => {
+    if (!container) return;
+    const videoElements = container.querySelectorAll("video");
+    videoElements.forEach((videoEl) => {
+        const stream = videoEl.srcObject as MediaStream | null;
+        if (stream) {
+            stream.getTracks().forEach((track) => track.stop());
+            videoEl.srcObject = null;
+        }
+    });
+};
+
 export const VideoCallModal = () => {
     const dispatch = useAppDispatch();
     const { isOpen, roomID, callType, targetName, isMinimized } = useAppSelector(
@@ -19,6 +31,7 @@ export const VideoCallModal = () => {
         if (!isOpen || !roomID || !containerRef.current) return;
 
         let isMounted = true;
+        const containerEl = containerRef.current;
         try {
             const zp = createZegoCallInstance(roomID, currentUser);
             zegoInstanceRef.current = zp;
@@ -46,6 +59,7 @@ export const VideoCallModal = () => {
 
         return () => {
             isMounted = false;
+            stopAllMediaTracks(containerEl);
             if (zegoInstanceRef.current) {
                 zegoInstanceRef.current.destroy();
                 zegoInstanceRef.current = null;
