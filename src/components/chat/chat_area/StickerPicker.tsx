@@ -92,9 +92,6 @@ export const StickerPicker = ({onSelectSticker}: StickerPickerProps) => {
                     </div>
                 </>
             )}
-            <a className={styles.stickerAttribution} href="https://giphy.com/" target="_blank" rel="noreferrer">
-                Powered by GIPHY
-            </a>
         </div>
     );
 };
