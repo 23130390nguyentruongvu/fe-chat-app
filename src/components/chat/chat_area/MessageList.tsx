@@ -15,6 +15,7 @@ interface MessageListProps {
     searchResultIds: ReadonlySet<number>;
     activeSearchResultId: number | null;
     searchQuery: string;
+    scrollToLatestSignal: number;
 }
 
 export const MessageList = (
@@ -25,6 +26,7 @@ export const MessageList = (
         searchResultIds,
         activeSearchResultId,
         searchQuery,
+        scrollToLatestSignal,
     }: MessageListProps
 ) => {
     const dispatch = useAppDispatch();
@@ -33,19 +35,36 @@ export const MessageList = (
     );
 
     const listRef = useRef<HTMLDivElement>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
     const prevScrollHeightRef = useRef<number>(0);
     const isFetchingMoreRef = useRef<boolean>(false);
+    const isAtBottomRef = useRef<boolean>(true);
+    const lastMessageKeyRef = useRef<string | null>(null);
+    const previousScrollTopRef = useRef(0);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         isFetchingMoreRef.current = false;
         prevScrollHeightRef.current = 0;
+        isAtBottomRef.current = true;
+        lastMessageKeyRef.current = null;
+        previousScrollTopRef.current = 0;
+        const container = listRef.current;
+        if (container) {
+            container.scrollTop = container.scrollHeight;
+        }
     }, [selection?.name, selection?.type]);
 
     const handleScroll = () => {
         const container = listRef.current;
-        if (!container || !selection || isLoading || !hasMore) return;
+        if (!container) return;
 
-        if (container.scrollTop === 0) {
+        const reachedTop = container.scrollTop === 0 && previousScrollTopRef.current > 0;
+        previousScrollTopRef.current = container.scrollTop;
+        isAtBottomRef.current =
+            container.scrollHeight - container.scrollTop - container.clientHeight <= 48;
+        if (!selection || isLoading || !hasMore) return;
+
+        if (reachedTop && messages.length > 0) {
             prevScrollHeightRef.current = container.scrollHeight;
             isFetchingMoreRef.current = true;
 
@@ -67,9 +86,72 @@ export const MessageList = (
             container.scrollTop = container.scrollHeight - prevScrollHeightRef.current;
             isFetchingMoreRef.current = false;
         } else {
-            container.scrollTop = container.scrollHeight;
+            const lastMessage = messages[messages.length - 1];
+            const lastMessageKey = lastMessage
+                ? `${lastMessage.id}-${lastMessage.createAt}`
+                : null;
+            const hasNewLastMessage =
+                lastMessageKey !== null && lastMessageKey !== lastMessageKeyRef.current;
+            lastMessageKeyRef.current = lastMessageKey;
+
+            if (hasNewLastMessage) {
+                const frameId = requestAnimationFrame(() => {
+                    const currentContainer = listRef.current;
+                    if (!currentContainer) return;
+                    currentContainer.scrollTop = currentContainer.scrollHeight;
+                    isAtBottomRef.current = true;
+                });
+                return () => cancelAnimationFrame(frameId);
+            }
         }
     }, [messages]);
+
+    useLayoutEffect(() => {
+        const container = listRef.current;
+        if (!container || scrollToLatestSignal === 0) return;
+
+        const frameId = requestAnimationFrame(() => {
+            const currentContainer = listRef.current;
+            if (!currentContainer) return;
+            currentContainer.scrollTop = currentContainer.scrollHeight;
+            isAtBottomRef.current = true;
+        });
+        return () => cancelAnimationFrame(frameId);
+    }, [scrollToLatestSignal]);
+
+    useEffect(() => {
+        if (!selection || isLoading || page !== 1) return;
+
+        let secondFrameId = 0;
+        const firstFrameId = requestAnimationFrame(() => {
+            secondFrameId = requestAnimationFrame(() => {
+                const container = listRef.current;
+                if (!container) return;
+                container.scrollTop = container.scrollHeight;
+                isAtBottomRef.current = true;
+                previousScrollTopRef.current = container.scrollTop;
+            });
+        });
+
+        return () => {
+            cancelAnimationFrame(firstFrameId);
+            cancelAnimationFrame(secondFrameId);
+        };
+    }, [isLoading, page, selection]);
+
+    useEffect(() => {
+        const content = contentRef.current;
+        const container = listRef.current;
+        if (!content || !container) return;
+
+        const observer = new ResizeObserver(() => {
+            if (isAtBottomRef.current && !isFetchingMoreRef.current) {
+                container.scrollTop = container.scrollHeight;
+            }
+        });
+        observer.observe(content);
+        return () => observer.disconnect();
+    }, []);
 
     useEffect(() => {
         if (activeSearchResultId === null) return;
@@ -82,20 +164,22 @@ export const MessageList = (
 
     return (
         <div ref={listRef} onScroll={handleScroll} className={styles.messageList}>
-            {isLoading && page > 1 && (
-                <div className={styles.loadingMore}>Đang tải thêm tin nhắn cũ...</div>
-            )}
+            <div ref={contentRef} className={styles.messageListContent}>
+                {isLoading && page > 1 && (
+                    <div className={styles.loadingMore}>Đang tải thêm tin nhắn cũ...</div>
+                )}
 
-            {messages.map((msg) => (
-                <MessageItem
-                    key={`${msg.id}-${msg.createAt}`}
-                    message={{...msg, createAt: formatActionTime(msg.createAt)}}
-                    isMine={msg.name === currentUser}
-                    isRoom={isRoom}
-                    isSearchMatch={searchResultIds.has(msg.id)}
-                    isActiveSearchResult={msg.id === activeSearchResultId}
-                />
-            ))}
+                {messages.map((msg) => (
+                    <MessageItem
+                        key={`${msg.id}-${msg.createAt}`}
+                        message={{...msg, createAt: formatActionTime(msg.createAt)}}
+                        isMine={msg.name === currentUser}
+                        isRoom={isRoom}
+                        isSearchMatch={searchResultIds.has(msg.id)}
+                        isActiveSearchResult={msg.id === activeSearchResultId}
+                    />
+                ))}
+            </div>
         </div>
     );
 }

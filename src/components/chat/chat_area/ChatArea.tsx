@@ -30,12 +30,18 @@ export default function ChatArea() {
         (state) => state.chatArea
     );
     const currentUser = useAppSelector((state) => state.auth.userName) || "";
+    const currentSelectionRef = useRef(selection);
     const lastOptimisticMessageId = useRef(0);
+    const [scrollToLatestSignal, setScrollToLatestSignal] = useState(0);
     const [membersPopupRoomName, setMembersPopupRoomName] = useState<string | null>(null);
     const [isMessageSearchOpen, setIsMessageSearchOpen] = useState(false);
     const [messageSearchQuery, setMessageSearchQuery] = useState("");
     const [activeMessageSearchIndex, setActiveMessageSearchIndex] = useState(0);
     const [messageSearchPositionInput, setMessageSearchPositionInput] = useState<string | null>(null);
+
+    useEffect(() => {
+        currentSelectionRef.current = selection;
+    }, [selection]);
 
     //quan li cac task upload dang dang co trong chat hien tai
     const [uploadingTasks, setUploadingTasks] = useState<UploadingTask[]>([]);
@@ -165,13 +171,16 @@ export default function ChatArea() {
                 localPending: false
             };
 
-            if (targetName === selection.name)
+            const activeSelection = currentSelectionRef.current;
+            if (activeSelection?.name === targetName && activeSelection.type === targetType) {
                 dispatch(
                     addOptimisticMessage({
                         selection: {name: targetName, type: targetType},
                         message: localMsg
                     })
                 );
+                setScrollToLatestSignal((signal) => signal + 1);
+            }
 
             dispatch(
                 updateConversationRealtime({
@@ -272,6 +281,7 @@ export default function ChatArea() {
                 localPending: true,
             },
         }));
+        setScrollToLatestSignal((signal) => signal + 1);
         dispatch(updateConversationRealtime({
             name: selection.name,
             type: messageType,
@@ -438,6 +448,7 @@ export default function ChatArea() {
                 searchResultIds={matchingMessageIds}
                 activeSearchResultId={activeMessageSearchId}
                 searchQuery={messageSearchQuery}
+                scrollToLatestSignal={scrollToLatestSignal}
             />
             <UploadProgressPopup tasks={currentRoomTasks} />
             <ChatMessageInput
