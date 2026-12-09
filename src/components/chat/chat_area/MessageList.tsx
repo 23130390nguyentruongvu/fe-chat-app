@@ -1,5 +1,5 @@
 import type {ChatMessage} from "../../../types/chat/chat.ts";
-import {useEffect, useLayoutEffect, useRef} from "react";
+import {useCallback, useEffect, useLayoutEffect, useRef} from "react";
 import styles from './styles/ChatArea.module.scss';
 import {MessageItem} from "./MessageItem.tsx";
 import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
@@ -35,15 +35,27 @@ export const MessageList = (
     const listRef = useRef<HTMLDivElement>(null);
     const prevScrollHeightRef = useRef<number>(0);
     const isFetchingMoreRef = useRef<boolean>(false);
+    const shouldStickToBottomRef = useRef(true);
+
+    const scrollToBottom = useCallback(() => {
+        const container = listRef.current;
+        if (!container) return;
+        container.scrollTop = container.scrollHeight;
+    }, []);
 
     useEffect(() => {
         isFetchingMoreRef.current = false;
         prevScrollHeightRef.current = 0;
+        shouldStickToBottomRef.current = true;
     }, [selection?.name, selection?.type]);
 
     const handleScroll = () => {
         const container = listRef.current;
-        if (!container || !selection || isLoading || !hasMore) return;
+        if (!container) return;
+
+        shouldStickToBottomRef.current =
+            container.scrollHeight - container.scrollTop - container.clientHeight <= 48;
+        if (!selection || isLoading || !hasMore) return;
 
         if (container.scrollTop === 0) {
             prevScrollHeightRef.current = container.scrollHeight;
@@ -66,10 +78,26 @@ export const MessageList = (
         if (isFetchingMoreRef.current) {
             container.scrollTop = container.scrollHeight - prevScrollHeightRef.current;
             isFetchingMoreRef.current = false;
-        } else {
-            container.scrollTop = container.scrollHeight;
+            return;
         }
-    }, [messages]);
+        if (!selection?.name || isLoading || messages.length === 0) return;
+
+        shouldStickToBottomRef.current = true;
+        let secondFrameId = 0;
+        const firstFrameId = requestAnimationFrame(() => {
+            secondFrameId = requestAnimationFrame(scrollToBottom);
+        });
+        return () => {
+            cancelAnimationFrame(firstFrameId);
+            cancelAnimationFrame(secondFrameId);
+        };
+    }, [messages, isLoading, selection?.name, selection?.type, scrollToBottom]);
+
+    const handleMediaLoaded = () => {
+        if (shouldStickToBottomRef.current) {
+            scrollToBottom();
+        }
+    };
 
     useEffect(() => {
         if (activeSearchResultId === null) return;
@@ -81,7 +109,12 @@ export const MessageList = (
     }, [activeSearchResultId, searchQuery, selection?.name, selection?.type]);
 
     return (
-        <div ref={listRef} onScroll={handleScroll} className={styles.messageList}>
+        <div
+            ref={listRef}
+            onScroll={handleScroll}
+            onLoadCapture={handleMediaLoaded}
+            onLoadedMetadataCapture={handleMediaLoaded}
+            className={styles.messageList}>
             {isLoading && page > 1 && (
                 <div className={styles.loadingMore}>Đang tải thêm tin nhắn cũ...</div>
             )}

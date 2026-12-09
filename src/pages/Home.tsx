@@ -1,8 +1,8 @@
 import Header from "../components/chat/header/Header.tsx";
 import HomeSidebar from "../components/chat/sidebar/HomeSidebar.tsx";
 import {useAppDispatch, useAppSelector} from "../app/hooks.tsx";
-import {authLoggedOut, KEY_RELOGIN_CODE, KEY_USER_NAME} from "../slices/auth/authSlice.ts";
-import {resetSidebar} from "../slices/home/sidebarSlice.ts";
+import {authLoggedOut, KEY_RELOGIN_CODE, KEY_USER_NAME, setCurrentUserAvatar} from "../slices/auth/authSlice.ts";
+import {getAvatarKey, mergeAvatars, resetSidebar} from "../slices/home/sidebarSlice.ts";
 import {clearRoomLeaveError} from "../slices/chat_area/chatAreaSlice.ts";
 import {wsService} from "../services/websocketService.ts";
 import {
@@ -70,7 +70,18 @@ export default function Home() {
 
     return (
         <div className={styles.home}>
-            <Header username={username} onLogout={handleLogout} isLoggingOut={isLoggingOut} avatarUrl={avatarUrl}/>
+            <Header
+                username={username}
+                onLogout={handleLogout}
+                isLoggingOut={isLoggingOut}
+                avatarUrl={avatarUrl}
+                onAvatarUpdated={(newUrl) => {
+                    dispatch(setCurrentUserAvatar(newUrl));
+                    if (username) {
+                        dispatch(mergeAvatars({[getAvatarKey(username, 0)]: newUrl}));
+                    }
+                }}
+            />
             {roomLeaveError && (
                 <div className={styles.roomLeaveError} role="alert">
                     <span>{roomLeaveError}</span>
