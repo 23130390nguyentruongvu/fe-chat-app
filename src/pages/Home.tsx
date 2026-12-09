@@ -18,7 +18,14 @@ import {VideoCallModal} from "../components/chat/video-call/VideoCallModal.tsx";
 
 export default function Home() {
     const dispatch = useAppDispatch();
-    const username = useAppSelector((state) => state.auth.userName);
+    const {username, avatarUrl} = useAppSelector((state) => {
+        const authState = state.auth;
+
+        return {
+            username: authState.userName,
+            avatarUrl: authState.avatarUrl,
+        }
+    });
     const roomLeaveError = useAppSelector((state) => state.chatArea.roomLeaveError);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -63,7 +70,7 @@ export default function Home() {
 
     return (
         <div className={styles.home}>
-            <Header username={username} onLogout={handleLogout} isLoggingOut={isLoggingOut}/>
+            <Header username={username} onLogout={handleLogout} isLoggingOut={isLoggingOut} avatarUrl={avatarUrl}/>
             {roomLeaveError && (
                 <div className={styles.roomLeaveError} role="alert">
                     <span>{roomLeaveError}</span>

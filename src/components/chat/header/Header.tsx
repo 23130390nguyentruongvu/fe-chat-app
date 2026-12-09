@@ -1,4 +1,6 @@
 import styles from "./Header.module.scss";
+import {useRef, useState} from "react";
+import {AvatarCropModal} from "../../common/AvatarCropModal.tsx";
 
 interface HeaderProps {
     appName?: string;
@@ -7,6 +9,8 @@ interface HeaderProps {
     isLoggingOut?: boolean;
     logoutLabel?: string;
     onLogout?: () => void;
+    avatarUrl?: string | null;
+    onAvatarUpdated?: (avatarUrl: string) => void;
 }
 
 export default function Header({
@@ -16,7 +20,19 @@ export default function Header({
     isLoggingOut = false,
     logoutLabel = "Đăng xuất",
     onLogout,
+    onAvatarUpdated,
+    avatarUrl
 }: HeaderProps) {
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
+
+    const handleCloseCropModal = () => {
+        if (cropImageSrc) {
+            URL.revokeObjectURL(cropImageSrc);
+        }
+        setCropImageSrc(null);
+    };
+
     return (
         <header className={styles.header}>
             <div className={styles.headerContent}>
@@ -30,11 +46,45 @@ export default function Header({
 
                 <div className={styles.accountGroup}>
                     <span className={styles.account}>
-                        <span className={styles.accountIcon} aria-hidden="true">
-                            <svg viewBox="0 0 24 24" role="img">
-                                <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z" />
-                            </svg>
-                        </span>
+                        <div
+                            className={styles.avatarWrapper}
+                            title={username ? "Đổi ảnh đại diện" : undefined}
+                            onClick={() => {
+                                if (username) fileInputRef.current?.click();}}>
+                            {avatarUrl
+                                ? (<img
+                                    src={avatarUrl}
+                                    alt={username || "avatar"}
+                                    className={styles.avatarImg}/>)
+                                : (<span className={styles.accountIcon} aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" role="img">
+                                            <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z" />
+                                        </svg>
+                                    </span>)
+                            }
+
+                            {username && (
+                                <div className={styles.avatarOverlay} aria-hidden="true">
+                                    <i className="fa-solid fa-camera" />
+                                </div>
+                            )}
+
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/*"
+                                hidden
+                                onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file) return;
+                                    if (cropImageSrc) {
+                                        URL.revokeObjectURL(cropImageSrc);
+                                    }
+                                    setCropImageSrc(URL.createObjectURL(file));
+                                    e.target.value = "";
+                                }}/>
+                        </div>
+
                         <span className={styles.username}>{username || "Khách"}</span>
                     </span>
                     <button className={styles.logoutButton} type="button" onClick={onLogout} disabled={isLoggingOut}>
@@ -45,6 +95,15 @@ export default function Header({
                     </button>
                 </div>
             </div>
+
+            <AvatarCropModal
+                isOpen={Boolean(cropImageSrc)}
+                imageSrc={cropImageSrc}
+                username={username ?? ""}
+                type={0}
+                onClose={handleCloseCropModal}
+                onUploaded={(newUrl) => onAvatarUpdated?.(newUrl)}
+            />
         </header>
     );
 }
