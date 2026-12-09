@@ -34,6 +34,7 @@ export default function ChatArea() {
     const [membersPopupRoomName, setMembersPopupRoomName] = useState<string | null>(null);
     const [isMessageSearchOpen, setIsMessageSearchOpen] = useState(false);
     const [messageSearchQuery, setMessageSearchQuery] = useState("");
+    const [activeMessageSearchIndex, setActiveMessageSearchIndex] = useState(0);
 
     //quan li cac task upload dang dang co trong chat hien tai
     const [uploadingTasks, setUploadingTasks] = useState<UploadingTask[]>([]);
@@ -50,6 +51,28 @@ export default function ChatArea() {
             )
     );
     const isRoom = selection ? selection.type === "ROOM" : false;
+    const normalizedMessageSearchQuery = isMessageSearchOpen
+        ? messageSearchQuery.trim().toLowerCase()
+        : "";
+    const matchingMessages = useMemo(() => {
+        if (!normalizedMessageSearchQuery) {
+            return [];
+        }
+
+        return messages.filter((message) =>
+            message.name.toLowerCase().includes(normalizedMessageSearchQuery) ||
+            message.mes.toLowerCase().includes(normalizedMessageSearchQuery)
+        );
+    }, [messages, normalizedMessageSearchQuery]);
+    const matchingMessageIds = useMemo(
+        () => new Set(matchingMessages.map((message) => message.id)),
+        [matchingMessages]
+    );
+    const currentMessageSearchIndex = matchingMessages.length
+        ? Math.min(activeMessageSearchIndex, matchingMessages.length - 1)
+        : 0;
+    const activeMessageSearchId =
+        matchingMessages[currentMessageSearchIndex]?.id ?? null;
 
     //Callbacks
     const handleLeaveRoom = useCallback(() => {
@@ -198,6 +221,17 @@ export default function ChatArea() {
         }];
     });
     const targetName = targetSidebarItem?.name ?? selection.name;
+    const handleMessageSearchNavigation = (direction: -1 | 1) => {
+        setActiveMessageSearchIndex((currentIndex) => {
+            const resultCount = matchingMessages.length;
+            if (!resultCount) {
+                return 0;
+            }
+
+            const boundedIndex = Math.min(currentIndex, resultCount - 1);
+            return (boundedIndex + direction + resultCount) % resultCount;
+        });
+    };
 
     const handleSendMessage = (content: string) => {
         const sent = wsService.send(WS_REQUEST_EVENTS.SEND_CHAT, {
@@ -287,7 +321,10 @@ export default function ChatArea() {
                         type="search"
                         className={styles.messageSearchInput}
                         value={messageSearchQuery}
-                        onChange={(event) => setMessageSearchQuery(event.target.value)}
+                        onChange={(event) => {
+                            setMessageSearchQuery(event.target.value);
+                            setActiveMessageSearchIndex(0);
+                        }}
                         placeholder="Tên người gửi hoặc nội dung tin nhắn"
                         aria-label="Tên người gửi hoặc nội dung tin nhắn"
                     />
@@ -297,16 +334,22 @@ export default function ChatArea() {
                             className={styles.messageSearchNavButton}
                             aria-label="Kết quả trước"
                             title="Kết quả trước"
-                            disabled>
+                            disabled={!matchingMessages.length}
+                            onClick={() => handleMessageSearchNavigation(-1)}>
                             <i className="fa-solid fa-chevron-up" />
                         </button>
-                        <span className={styles.messageSearchCount}>0/0</span>
+                        <span className={styles.messageSearchCount} aria-live="polite">
+                            {matchingMessages.length
+                                ? `${currentMessageSearchIndex + 1}/${matchingMessages.length}`
+                                : "0/0"}
+                        </span>
                         <button
                             type="button"
                             className={styles.messageSearchNavButton}
                             aria-label="Kết quả tiếp theo"
                             title="Kết quả tiếp theo"
-                            disabled>
+                            disabled={!matchingMessages.length}
+                            onClick={() => handleMessageSearchNavigation(1)}>
                             <i className="fa-solid fa-chevron-down" />
                         </button>
                     </div>
@@ -339,7 +382,14 @@ export default function ChatArea() {
             )}
 
             {error && <div className={styles.errorBanner}>{error}</div>}
-            <MessageList messages={messages} currentUser={currentUser} isRoom={isRoom}/>
+            <MessageList
+                messages={messages}
+                currentUser={currentUser}
+                isRoom={isRoom}
+                searchResultIds={matchingMessageIds}
+                activeSearchResultId={activeMessageSearchId}
+                searchQuery={messageSearchQuery}
+            />
             <UploadProgressPopup tasks={currentRoomTasks} />
             <ChatMessageInput
                 targetName={targetName}
