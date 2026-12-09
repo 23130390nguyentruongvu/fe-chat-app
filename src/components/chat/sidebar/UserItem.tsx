@@ -2,10 +2,10 @@ import type {SidebarConversation} from "../../../types/chat/chat.ts";
 import styles from "./styles/Sidebar.module.scss";
 import roomImg from "../../../assets/room.png";
 import userImg from "../../../assets/people.png";
-import {useCallback} from "react";
+import {useCallback, useState} from "react";
 import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
 import {type ChatSelection, selectChat} from "../../../slices/chat_area/chatAreaSlice.ts";
-import {markConversationRead} from "../../../slices/home/sidebarSlice.ts";
+import {getAvatarKey, markConversationRead} from "../../../slices/home/sidebarSlice.ts";
 import {formatActionTime} from "../../../utils/FormatDateUtils.ts";
 
 export default function UserOrRoomItem({
@@ -17,6 +17,16 @@ export default function UserOrRoomItem({
     isCurrentUser?: boolean;
     isHost?: boolean;
 }) {
+    const cachedAvatar = useAppSelector(
+        (state) =>
+            state.sidebarHome.avatarsByUsername[
+                getAvatarKey(userOrRoom.name, userOrRoom.type)
+                ]
+    );
+    const defaultAvatar = userOrRoom.type === 1 ? roomImg : userImg;
+    const candidateAvatar = userOrRoom.avatarUrl || cachedAvatar || defaultAvatar;
+    const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+    const avatarSrc = failedAvatarUrl === candidateAvatar ? defaultAvatar : candidateAvatar;
     const dispatch = useAppDispatch();
     const selection = useAppSelector((state) => state.chatArea.selection);
     const isSelected = selection?.name === userOrRoom.name &&
@@ -40,9 +50,13 @@ export default function UserOrRoomItem({
             aria-pressed={isSelected}>
             <div className={styles.avatarWrapper}>
                 <img
-                    src={userOrRoom.type === 1 ? roomImg : userImg }
+                    src={avatarSrc}
                     alt={userOrRoom.name}
-                    className={styles.avatar}/>
+                    className={styles.avatar}
+                    onError={() => {
+                        if (candidateAvatar !== defaultAvatar) {
+                            setFailedAvatarUrl(candidateAvatar);
+                        }}}/>
                 {userOrRoom.type === 0 && (
                     <span
                         className={`${styles.onlineIndicator} ${
