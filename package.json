@@ -13,8 +13,10 @@
     "@reduxjs/toolkit": "^2.13.0",
     "@zegocloud/zego-uikit-prebuilt": "^2.18.5",
     "crypto-js": "^4.2.0",
+    "firebase": "^13.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-easy-crop": "^6.2.5",
     "react-redux": "^9.3.1",
     "react-router-dom": "^7.18.5"
   },

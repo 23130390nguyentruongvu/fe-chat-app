@@ -8,7 +8,7 @@ import {
     KEY_RELOGIN_CODE,
     KEY_USER_NAME,
     registrationFailed,
-    registrationSucceeded,
+    registrationSucceeded, setCurrentUserAvatar,
 } from "../slices/auth/authSlice.ts";
 import type {
     CheckUserOnlineOrExistData,
@@ -21,6 +21,7 @@ import type {
     UserOrRoomData,
 } from "../types/websocket/payload.ts";
 import {
+    getAvatarKey, mergeAvatars,
     removeConversation,
     setUserOrRoomList,
     updateConversationRealtime,
@@ -45,6 +46,7 @@ import {formatActionTime} from "../utils/FormatDateUtils.ts";
 import {CALL_INVITE_PREFIX} from "../utils/zegoHelper.ts";
 import {decryptMediaPayload, MEDIA_ENC_PREFIX} from "../utils/mediaCryptoHelper.ts";
 import {parseStickerMessage} from "../utils/stickerHelper.ts";
+import {getAvatarsByUsernames} from "../services/firebaseService.ts";
 
 const formatLastMessage = (data: SendChatSuccessData, currentUser: string | null): string => {
     let messagePreview = data.mes;
@@ -57,8 +59,53 @@ const formatLastMessage = (data: SendChatSuccessData, currentUser: string | null
         messagePreview = decryptMediaPayload(data.mes)?.mediaType === "video" ? "[Video]" : "[Media]";
     }
     const senderLabel = currentUser
-        && data.name.trim().toLowerCase() === currentUser.trim().toLowerCase() ? "Bạn" : data.name;
+    && data.name.trim().toLowerCase() === currentUser.trim().toLowerCase() ? "Bạn" : data.name;
     return `${senderLabel}: ${messagePreview}`;
+};
+
+//loc ra cac key (user/room-type) de check neu user/room nao chua co anh thi
+//them vao keysToFetch de goi len firestore
+const syncMissingAvatars = (
+    targets: Array<{ name: string; type: 0 | 1 }>,
+    currentUserToSync?: string | null
+) => {
+    const cached = store.getState().sidebarHome.avatarsByUsername;
+    const keysToFetch = new Set<string>();
+
+    targets.forEach(({name, type}) => {
+        const clean = name.trim();
+        if (!clean) return;
+        const key = getAvatarKey(clean, type);
+        if (!cached[key]) {
+            keysToFetch.add(key);
+        }
+    });
+
+    if (currentUserToSync) {
+        const selfKey = getAvatarKey(currentUserToSync, 0);
+        if (!cached[selfKey]) {
+            keysToFetch.add(selfKey);
+        }
+    }
+
+    if (keysToFetch.size === 0) return;
+
+    getAvatarsByUsernames(Array.from(keysToFetch)).then((avatarMap) => {
+        if (
+            currentUserToSync &&
+            store.getState().auth.userName !== currentUserToSync
+        ) return;
+
+        if (Object.keys(avatarMap).length > 0) {
+            store.dispatch(mergeAvatars(avatarMap));
+            if (currentUserToSync) {
+                const selfUrl = avatarMap[getAvatarKey(currentUserToSync, 0)];
+                if (selfUrl) {
+                    store.dispatch(setCurrentUserAvatar(selfUrl));
+                }
+            }
+        }
+    });
 };
 
 //Lấy ra dispatch đúng kiểu của app
@@ -135,6 +182,8 @@ export const useWebsocketServiceSubscriber = () => {
                     hasUnread: false,
                     isOnline: false,
                 }));
+                //Load anh cua user khi ta tim kiem ban chat
+                syncMissingAvatars([{ name: targetName, type: 0 }]);
                 dispatch(selectChat({name: targetName, type: "PEOPLE"}));
                 dispatch(doneRequest());
                 dispatch(clearTargetName());
@@ -156,6 +205,8 @@ export const useWebsocketServiceSubscriber = () => {
                     lastMessage: "",
                     hasUnread: false,
                 }));
+
+                syncMissingAvatars([{ name: roomName, type: 1 }]);
                 dispatch(selectChat({name: roomName, type: "ROOM"}));
                 dispatch(doneRequest());
                 dispatch(clearTargetName());
@@ -177,6 +228,7 @@ export const useWebsocketServiceSubscriber = () => {
                     lastMessage: "",
                     hasUnread: false,
                 }));
+                syncMissingAvatars([{ name: roomName, type: 1 }]);
                 dispatch(selectChat({name: roomName, type: "ROOM"}));
                 dispatch(doneRequest());
                 dispatch(clearTargetName());
@@ -238,6 +290,13 @@ export const useWebsocketServiceSubscriber = () => {
                         actionTime: formatActionTime(conversation.actionTime),
                     }));
                     dispatch(setUserOrRoomList(conversations));
+
+                    //Lay cac anh tu user/room duoc load ve
+                    const currentUser = store.getState().auth.userName;
+                    syncMissingAvatars(
+                        conversations.map((c) => ({ name: c.name, type: c.type })),
+                        currentUser
+                    );
                 }
             }
         );
@@ -256,9 +315,9 @@ export const useWebsocketServiceSubscriber = () => {
                     if (!selection || selection.type !== "PEOPLE" || !belongsToSelection) {
                         return;
                     }
-                    dispatch(receiveMessagesPage({ messages: response.data }));
+                    dispatch(receiveMessagesPage({messages: response.data}));
                 }
-            }else if(response.status === 'error'){
+            } else if (response.status === 'error') {
                 dispatch(setChatAreaError(response.mes))
             }
         });
@@ -269,7 +328,7 @@ export const useWebsocketServiceSubscriber = () => {
             (response) => {
                 if (response.status === "error") {
                     dispatch(setChatAreaError(response.mes));
-                }else if(response.status === 'success') {
+                } else if (response.status === 'success') {
                     const selection = store.getState().chatArea.selection;
                     const responseBelongsToSelection =
                         selection?.type === "ROOM" &&
@@ -290,6 +349,11 @@ export const useWebsocketServiceSubscriber = () => {
                             members: roomMembers,
                         })
                     );
+
+                    //Lay danh sach anh cua cac thanh vien co trong phong chat
+                    syncMissingAvatars(
+                        roomMembers.map((member) => ({ name: member.name, type: 0 }))
+                    );
                 }
             }
         );
@@ -308,7 +372,10 @@ export const useWebsocketServiceSubscriber = () => {
                 const currentUser = store.getState().auth.userName;
                 const conversationName = data.type === 1 ? data.to : data.to === currentUser ? data.name : data.to;
                 const lastMessage = formatLastMessage(data, currentUser);
-                const selection = {name: conversationName, type: data.type === 1 ? 'ROOM' as const : 'PEOPLE' as const,};
+                const selection = {
+                    name: conversationName,
+                    type: data.type === 1 ? 'ROOM' as const : 'PEOPLE' as const,
+                };
                 const selectedChat = store.getState().chatArea.selection;
                 const isSelected = selectedChat !== null
                     && selectedChat.name === selection.name
@@ -324,6 +391,9 @@ export const useWebsocketServiceSubscriber = () => {
                     lastMessage,
                     hasUnread: !isSelected,
                 }));
+
+                //cap nhat anh khi nguoi dung/room nhan den chua co trong list conversation user hien tai
+                syncMissingAvatars([{ name: conversationName, type: data.type }]);
 
                 if (isSelected) {
                     dispatch(receiveRealtimeMessage({

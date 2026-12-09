@@ -21,6 +21,7 @@ interface AuthState {
     error: string | null;
     registrationStatus: RegistrationStatus;
     registrationMessage: string | null;
+    avatarUrl: string | null;
 }
 
 const savedUserName = sessionStorage.getItem(KEY_USER_NAME);
@@ -33,6 +34,7 @@ const authStateInit: AuthState = {
     error: null,
     registrationStatus: 'idle',
     registrationMessage: null,
+    avatarUrl: null,
 };
 
 const authSlice = createSlice({
@@ -59,12 +61,17 @@ const authSlice = createSlice({
             state.reLoginCode = null;
             state.status = AUTH_STATUS.IDLE;
             state.error = action.payload;
+            state.avatarUrl = null;
         },
         authLoggedOut(state) {
             state.userName = null;
             state.reLoginCode = null;
             state.status = AUTH_STATUS.IDLE;
             state.error = null;
+            state.avatarUrl = null;
+        },
+        setCurrentUserAvatar: (state, action: PayloadAction<string | null>) => {
+            state.avatarUrl = action.payload;
         },
         registrationStarted(state) {
             state.registrationStatus = 'pending';
@@ -97,5 +104,6 @@ export const {
     registrationSucceeded,
     registrationFailed,
     clearRegistrationMessage,
+    setCurrentUserAvatar
 } = authSlice.actions;
 export const authSliceReducer = authSlice.reducer;

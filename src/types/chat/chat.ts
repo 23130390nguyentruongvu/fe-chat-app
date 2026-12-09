@@ -4,6 +4,7 @@ import type { UserOrRoomData, ChatWithUserData } from '../websocket/payload';
 export interface SidebarConversation extends UserOrRoomData {
     lastMessage?: string;
     hasUnread?: boolean;
+    avatarUrl?: string;
     isOnline?: boolean;//dùng cho user type 0
 }
 
