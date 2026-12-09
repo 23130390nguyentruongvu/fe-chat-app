@@ -1,6 +1,8 @@
 import styles from './styles/ChatArea.module.scss';
 import roomImg from "../../../assets/room.png";
 import userImg from "../../../assets/people.png";
+import {AvatarCropModal} from "../../common/AvatarCropModal.tsx";
+import {useRef, useState} from "react";
 
 interface ChatHeaderProps {
     name: string;
@@ -14,6 +16,9 @@ interface ChatHeaderProps {
     isMembersPopupOpen?: boolean;
     onToggleMessageSearch?: () => void;
     isMessageSearchOpen?: boolean;
+    avatarUrl?: string | null;
+    isRoomHost?: boolean;
+    onRoomAvatarUpdated?: (avatarUrl: string) => void;
 }
 
 export const ChatHeader = (
@@ -29,16 +34,35 @@ export const ChatHeader = (
         isMembersPopupOpen = false,
         onToggleMessageSearch,
         isMessageSearchOpen = false,
+        avatarUrl,
+        isRoomHost = false,
+        onRoomAvatarUpdated,
     }: ChatHeaderProps
 ) => {
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
+    const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+
+    const defaultAvatar = isRoom ? roomImg : userImg;
+    const candidateAvatar = avatarUrl || defaultAvatar;
+    const resolvedAvatar = failedAvatarUrl === candidateAvatar ? defaultAvatar : candidateAvatar;
+
+    const handleCloseCropModal = () => {
+        if (cropImageSrc) {
+            URL.revokeObjectURL(cropImageSrc);
+        }
+        setCropImageSrc(null);
+    };
+
     return (
         <header className={styles.chatHeader}>
             <div className={styles.headerLeft}>
                 <div className={styles.avatarWrapper}>
                     <img
-                        src={isRoom ? roomImg : userImg}
+                        src={resolvedAvatar}
                         alt={name}
                         className={styles.headerAvatar}
+                        onError={() => { if (candidateAvatar !== defaultAvatar) setFailedAvatarUrl(candidateAvatar); }}
                     />
                     {!isRoom && (
                         <span
@@ -46,6 +70,33 @@ export const ChatHeader = (
                                 isOnline ? styles.onlineDotActive : styles.onlineDotOffline
                             }`}
                         />
+                    )}
+                    {isRoom && isRoomHost && (
+                        <>
+                            <button
+                                type="button"
+                                className={styles.changeRoomAvatarBtn}
+                                title="Đổi ảnh đại diện nhóm"
+                                aria-label="Đổi ảnh đại diện nhóm"
+                                onClick={() => fileInputRef.current?.click()}>
+                                <i className="fa-solid fa-camera" />
+                            </button>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/*"
+                                hidden
+                                onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file) return;
+                                    if (cropImageSrc) {
+                                        URL.revokeObjectURL(cropImageSrc);
+                                    }
+                                    setCropImageSrc(URL.createObjectURL(file));
+                                    e.target.value = "";
+                                }}
+                            />
+                        </>
                     )}
                 </div>
 
@@ -100,6 +151,16 @@ export const ChatHeader = (
                     </button>
                 )}
             </div>
+            {isRoom && isRoomHost && (
+                <AvatarCropModal
+                    isOpen={Boolean(cropImageSrc)}
+                    imageSrc={cropImageSrc}
+                    username={name}
+                    type={1}
+                    onClose={handleCloseCropModal}
+                    onUploaded={(newUrl) => onRoomAvatarUpdated?.(newUrl)}
+                />
+            )}
         </header>
     );
 }

@@ -14,7 +14,7 @@ import {
     setRoomLeaveError,
     startLeavingRoom,
 } from "../../../slices/chat_area/chatAreaSlice.ts";
-import {updateConversationRealtime} from "../../../slices/home/sidebarSlice.ts";
+import {getAvatarKey, mergeAvatars, updateConversationRealtime} from "../../../slices/home/sidebarSlice.ts";
 import {CALL_INVITE_PREFIX, generateCallInviteMessage, generateCallRoomID} from "../../../utils/zegoHelper.ts";
 import {startCall} from "../../../slices/video-call/videoCallSlice.ts";
 import {type UploadingTask, UploadProgressPopup} from "../../common/UploadProgressPopup.tsx";
@@ -51,7 +51,19 @@ export default function ChatArea() {
                         (selection.type === "PEOPLE" && item.type === 0))
             )
     );
+    const targetAvatarUrl = useAppSelector((state) => {
+        if (!selection) return undefined;
+        const typeNum: 0 | 1 = selection.type === "ROOM" ? 1 : 0;
+        return (
+            targetSidebarItem?.avatarUrl ??
+            state.sidebarHome.avatarsByUsername[getAvatarKey(selection.name, typeNum)]
+        );
+    });
     const isRoom = selection ? selection.type === "ROOM" : false;
+    const isRoomHost = useMemo(
+        () => isRoom && roomMembers.some((member) => member.isHost && member.name === currentUser),
+        [isRoom, roomMembers, currentUser]
+    );
     const normalizedMessageSearchQuery = isMessageSearchOpen
         ? messageSearchQuery.trim().toLowerCase()
         : "";
@@ -304,6 +316,13 @@ export default function ChatArea() {
                 name={targetName}
                 isRoom={isRoom}
                 isOnline={targetSidebarItem?.isOnline ?? false}
+                avatarUrl={targetAvatarUrl}
+                isRoomHost={isRoomHost}
+                onRoomAvatarUpdated={(newUrl) => {
+                    if (selection) {
+                        dispatch(mergeAvatars({[getAvatarKey(selection.name, 1)]: newUrl}));
+                    }
+                }}
                 memberCount={isRoom ? roomMembers.length : null}
                 onLeaveRoom={handleLeaveRoom}
                 onStartVideoCall={handleStartVideoCall}
