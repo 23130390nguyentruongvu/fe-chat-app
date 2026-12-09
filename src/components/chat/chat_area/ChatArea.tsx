@@ -32,6 +32,8 @@ export default function ChatArea() {
     const currentUser = useAppSelector((state) => state.auth.userName) || "";
     const lastOptimisticMessageId = useRef(0);
     const [membersPopupRoomName, setMembersPopupRoomName] = useState<string | null>(null);
+    const [isMessageSearchOpen, setIsMessageSearchOpen] = useState(false);
+    const [messageSearchQuery, setMessageSearchQuery] = useState("");
 
     //quan li cac task upload dang dang co trong chat hien tai
     const [uploadingTasks, setUploadingTasks] = useState<UploadingTask[]>([]);
@@ -272,7 +274,44 @@ export default function ChatArea() {
                 isLeavingRoom={pendingOutRoomName !== null}
                 onToggleMembersPopup={handleToggleMembersPopup}
                 isMembersPopupOpen={isMembersPopupOpen}
+                onToggleMessageSearch={() => setIsMessageSearchOpen((isOpen) => !isOpen)}
+                isMessageSearchOpen={isMessageSearchOpen}
             />
+
+            {isMessageSearchOpen && (
+                <section
+                    id="message-search-panel"
+                    className={styles.messageSearchPanel}
+                    aria-label="Tìm kiếm tin nhắn">
+                    <input
+                        type="search"
+                        className={styles.messageSearchInput}
+                        value={messageSearchQuery}
+                        onChange={(event) => setMessageSearchQuery(event.target.value)}
+                        placeholder="Tên người gửi hoặc nội dung tin nhắn"
+                        aria-label="Tên người gửi hoặc nội dung tin nhắn"
+                    />
+                    <div className={styles.messageSearchControls}>
+                        <button
+                            type="button"
+                            className={styles.messageSearchNavButton}
+                            aria-label="Kết quả trước"
+                            title="Kết quả trước"
+                            disabled>
+                            <i className="fa-solid fa-chevron-up" />
+                        </button>
+                        <span className={styles.messageSearchCount}>0/0</span>
+                        <button
+                            type="button"
+                            className={styles.messageSearchNavButton}
+                            aria-label="Kết quả tiếp theo"
+                            title="Kết quả tiếp theo"
+                            disabled>
+                            <i className="fa-solid fa-chevron-down" />
+                        </button>
+                    </div>
+                </section>
+            )}
 
             {isMembersPopupOpen && (
                 <div

@@ -12,6 +12,8 @@ interface ChatHeaderProps {
     onStartVideoCall?: () => void;
     onToggleMembersPopup?: () => void;
     isMembersPopupOpen?: boolean;
+    onToggleMessageSearch?: () => void;
+    isMessageSearchOpen?: boolean;
 }
 
 export const ChatHeader = (
@@ -25,6 +27,8 @@ export const ChatHeader = (
         isLeavingRoom,
         onToggleMembersPopup,
         isMembersPopupOpen = false,
+        onToggleMessageSearch,
+        isMessageSearchOpen = false,
     }: ChatHeaderProps
 ) => {
     return (
@@ -64,6 +68,15 @@ export const ChatHeader = (
                     title="Gọi video"
                     onClick={onStartVideoCall}>
                     <i className="fa-solid fa-video" />
+                </button>
+                <button
+                    type="button"
+                    title="Tìm kiếm tin nhắn"
+                    aria-label="Tìm kiếm tin nhắn"
+                    aria-expanded={isMessageSearchOpen}
+                    aria-controls={isMessageSearchOpen ? "message-search-panel" : undefined}
+                    onClick={onToggleMessageSearch}>
+                    <i className="fa-solid fa-magnifying-glass" />
                 </button>
                 {isRoom && (
                     <button
