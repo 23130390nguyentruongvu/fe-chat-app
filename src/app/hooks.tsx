@@ -43,6 +43,24 @@ import {
 } from "../slices/home/discoverSlice.ts";
 import {formatActionTime} from "../utils/FormatDateUtils.ts";
 import {CALL_INVITE_PREFIX} from "../utils/zegoHelper.ts";
+import {decryptMediaPayload, MEDIA_ENC_PREFIX} from "../utils/mediaCryptoHelper.ts";
+import {parseStickerMessage} from "../utils/stickerHelper.ts";
+
+const formatLastMessage = (data: SendChatSuccessData, currentUser: string | null): string => {
+    let messagePreview = data.mes;
+
+    if (parseStickerMessage(data.mes)) {
+        messagePreview = "[Sticker]";
+    } else if (data.mes.startsWith(CALL_INVITE_PREFIX)) {
+        messagePreview = "[Video]";
+    } else if (data.mes.startsWith(MEDIA_ENC_PREFIX)) {
+        messagePreview = decryptMediaPayload(data.mes)?.mediaType === "video" ? "[Video]" : "[Media]";
+    }
+    const senderLabel = currentUser
+        && data.name.trim().toLowerCase() === currentUser.trim().toLowerCase() ? "Bạn" : data.name;
+    return `${senderLabel}: ${messagePreview}`;
+};
+
 //Lấy ra dispatch đúng kiểu của app
 export const useAppDispatch = () => useDispatch<AppDispatch>();
 
@@ -289,8 +307,7 @@ export const useWebsocketServiceSubscriber = () => {
                 const {data} = response;
                 const currentUser = store.getState().auth.userName;
                 const conversationName = data.type === 1 ? data.to : data.to === currentUser ? data.name : data.to;
-                const messagePreview = data.mes.startsWith(CALL_INVITE_PREFIX) ? "Video call" : data.mes;
-                const senderLabel = data.name === currentUser ? "Bạn" : data.name;
+                const lastMessage = formatLastMessage(data, currentUser);
                 const selection = {name: conversationName, type: data.type === 1 ? 'ROOM' as const : 'PEOPLE' as const,};
                 const selectedChat = store.getState().chatArea.selection;
                 const isSelected = selectedChat !== null
@@ -304,7 +321,7 @@ export const useWebsocketServiceSubscriber = () => {
                     name: conversationName,
                     type: data.type,
                     actionTime: createAt,
-                    lastMessage: `${senderLabel}: ${messagePreview}`,
+                    lastMessage,
                     hasUnread: !isSelected,
                 }));
 

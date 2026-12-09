@@ -22,6 +22,7 @@ import {uploadMediaToCloudinary} from "../../../services/cloudinaryService.ts";
 import {encryptMediaPayload} from "../../../utils/mediaCryptoHelper.ts";
 import type {SendChatPayload} from "../../../types/websocket/payload.ts";
 import type {ChatMessage} from "../../../types/chat/chat.ts";
+import {createStickerMessage, parseStickerMessage, type StickerItem,} from "../../../utils/stickerHelper.ts";
 
 export default function ChatArea() {
     const dispatch = useAppDispatch();
@@ -139,7 +140,7 @@ export default function ChatArea() {
                     name: targetName,
                     actionTime: actionTime,
                     type: targetType === "ROOM" ? 1 : 0,
-                    lastMessage: "[Media]",
+                    lastMessage: `Bạn: ${uploadResult.mediaType === "video" ? "[Video]" : "[Media]"}`,
                     hasUnread: selection.name !== targetName,
                 })
             );
@@ -225,12 +226,14 @@ export default function ChatArea() {
             name: selection.name,
             type: messageType,
             actionTime: createAt,
-            lastMessage: content.startsWith(CALL_INVITE_PREFIX) ? "Video call" : content,
+            lastMessage: `Bạn: ${parseStickerMessage(content) ? "[Sticker]" : content.startsWith(CALL_INVITE_PREFIX) ? "[Video]" : content}`,
             hasUnread: false,
         }));
         return true;
     };
 
+    const handleSendSticker = (sticker: StickerItem) =>
+        handleSendMessage(createStickerMessage(sticker));
     const handleStartVideoCall = () => {
         if (!selection || !currentUser) return;
 
@@ -303,6 +306,7 @@ export default function ChatArea() {
                 targetName={targetName}
                 onSendMessage={handleSendMessage}
                 onMediaSelect={handleUploadAndSendFile}
+                onSendSticker={handleSendSticker}
             />
         </section>
     );
