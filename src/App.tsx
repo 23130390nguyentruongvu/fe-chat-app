@@ -44,7 +44,6 @@ function App() {
             sessionStorage.removeItem(KEY_USER_NAME);
             sessionStorage.removeItem(KEY_RELOGIN_CODE);
             wsService.disconnect();
-            wsService.connect();
             dispatch(authFailed('Máy chủ không phản hồi. Vui lòng kiểm tra kết nối và thử lại.'));
         }, 15_000);
 

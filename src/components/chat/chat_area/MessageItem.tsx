@@ -5,6 +5,7 @@ import {parseCallInvite} from "../../../utils/zegoHelper.ts";
  import {joinCall} from "../../../slices/video-call/videoCallSlice.ts";
 import {decryptMediaPayload} from "../../../utils/mediaCryptoHelper.ts";
 import {MediaMessageContent} from "../../common/MediaMessageContent.tsx";
+import {parseStickerMessage} from "../../../utils/stickerHelper.ts";
 
 interface MessageItemProps {
     message: ChatMessage;
@@ -23,6 +24,7 @@ export const MessageItem = (
 
     //Video call
     const callInvite = parseCallInvite(message.mes);
+    const sticker = parseStickerMessage(message.mes);
     //check user co dang o trong video call room nao khong
     const isCurrentlyInThisCall = isOpen && activeRoomID === callInvite?.roomID;
 
@@ -69,6 +71,8 @@ export const MessageItem = (
                             {isCurrentlyInThisCall ? "Đang trong cuộc gọi" : "Tham gia ngay"}
                         </button>
                     </div>
+                ) : sticker ? (
+                    <img className={styles.stickerImage} src={sticker.url} alt={sticker.name} loading="lazy"/>
                 ) : mediaData ? (
                         <MediaMessageContent mediaData={mediaData} />
                     ): (
