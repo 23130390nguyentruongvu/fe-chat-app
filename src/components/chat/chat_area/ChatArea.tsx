@@ -35,6 +35,7 @@ export default function ChatArea() {
     const [isMessageSearchOpen, setIsMessageSearchOpen] = useState(false);
     const [messageSearchQuery, setMessageSearchQuery] = useState("");
     const [activeMessageSearchIndex, setActiveMessageSearchIndex] = useState(0);
+    const [messageSearchPositionInput, setMessageSearchPositionInput] = useState<string | null>(null);
 
     //quan li cac task upload dang dang co trong chat hien tai
     const [uploadingTasks, setUploadingTasks] = useState<UploadingTask[]>([]);
@@ -222,6 +223,7 @@ export default function ChatArea() {
     });
     const targetName = targetSidebarItem?.name ?? selection.name;
     const handleMessageSearchNavigation = (direction: -1 | 1) => {
+        setMessageSearchPositionInput(null);
         setActiveMessageSearchIndex((currentIndex) => {
             const resultCount = matchingMessages.length;
             if (!resultCount) {
@@ -308,7 +310,10 @@ export default function ChatArea() {
                 isLeavingRoom={pendingOutRoomName !== null}
                 onToggleMembersPopup={handleToggleMembersPopup}
                 isMembersPopupOpen={isMembersPopupOpen}
-                onToggleMessageSearch={() => setIsMessageSearchOpen((isOpen) => !isOpen)}
+                onToggleMessageSearch={() => {
+                    setIsMessageSearchOpen((isOpen) => !isOpen);
+                    setMessageSearchPositionInput(null);
+                }}
                 isMessageSearchOpen={isMessageSearchOpen}
             />
 
@@ -324,6 +329,7 @@ export default function ChatArea() {
                         onChange={(event) => {
                             setMessageSearchQuery(event.target.value);
                             setActiveMessageSearchIndex(0);
+                            setMessageSearchPositionInput(null);
                         }}
                         placeholder="Tên người gửi hoặc nội dung tin nhắn"
                         aria-label="Tên người gửi hoặc nội dung tin nhắn"
@@ -338,11 +344,35 @@ export default function ChatArea() {
                             onClick={() => handleMessageSearchNavigation(-1)}>
                             <i className="fa-solid fa-chevron-up" />
                         </button>
-                        <span className={styles.messageSearchCount} aria-live="polite">
-                            {matchingMessages.length
-                                ? `${currentMessageSearchIndex + 1}/${matchingMessages.length}`
-                                : "0/0"}
-                        </span>
+                        <div className={styles.messageSearchCount} aria-live="polite">
+                            <input
+                                type="number"
+                                className={styles.messageSearchPosition}
+                                aria-label="Vị trí kết quả tìm kiếm"
+                                min={1}
+                                max={matchingMessages.length || undefined}
+                                step={1}
+                                value={matchingMessages.length
+                                    ? messageSearchPositionInput ?? String(currentMessageSearchIndex + 1)
+                                    : "0"}
+                                disabled={!matchingMessages.length}
+                                onChange={(event) => {
+                                    const value = event.target.value;
+                                    setMessageSearchPositionInput(value);
+                                    const position = Number(value);
+                                    if (
+                                        value &&
+                                        Number.isInteger(position) &&
+                                        position >= 1 &&
+                                        position <= matchingMessages.length
+                                    ) {
+                                        setActiveMessageSearchIndex(position - 1);
+                                    }
+                                }}
+                                onBlur={() => setMessageSearchPositionInput(null)}
+                            />
+                            <span>/{matchingMessages.length}</span>
+                        </div>
                         <button
                             type="button"
                             className={styles.messageSearchNavButton}

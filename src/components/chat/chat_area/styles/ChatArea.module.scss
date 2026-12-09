@@ -142,10 +142,42 @@
 }
 
 .messageSearchCount {
-  min-width: 28px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+}
+
+.messageSearchPosition {
+  width: 42px;
+  height: 28px;
+  padding: 0 3px;
+  border: 1px solid rgba(167, 166, 197, 0.35);
+  border-radius: 6px;
+  outline: none;
+  background-color: $sidebar-header-bg;
+  color: $chat-header-text;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+  }
+
+  &:focus {
+    border-color: $color-primary;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
 }
 
 .headerLeft {
@@ -264,8 +296,8 @@
 }
 
 .activeSearchMatchBubble {
-  outline-color: $color-primary;
-  box-shadow: 0 0 0 4px rgba($color-primary, 0.2), 0 1px 2px rgba(47, 45, 82, 0.08);
+  outline-color: #ffe066;
+  box-shadow: 0 0 0 4px rgba(255, 224, 102, 0.4), 0 1px 2px rgba(47, 45, 82, 0.08);
 }
 
 .stickerImage {
