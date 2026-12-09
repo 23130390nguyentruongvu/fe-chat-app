@@ -82,6 +82,104 @@
   flex-shrink: 0;
 }
 
+.messageSearchPanel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  background-color: $chat-header-bg;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(47, 45, 82, 0.12);
+  flex-shrink: 0;
+}
+
+.messageSearchInput {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(167, 166, 197, 0.35);
+  border-radius: 8px;
+  outline: none;
+  background-color: $sidebar-header-bg;
+  color: $sidebar-text;
+  font: inherit;
+  font-size: 13px;
+
+  &::placeholder {
+    color: $sidebar-text-sub;
+  }
+
+  &:focus {
+    border-color: $color-primary;
+  }
+}
+
+.messageSearchControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $chat-header-text;
+}
+
+.messageSearchNavButton {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: $chat-header-text;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+.messageSearchCount {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.messageSearchPosition {
+  width: 42px;
+  height: 28px;
+  padding: 0 3px;
+  border: 1px solid rgba(167, 166, 197, 0.35);
+  border-radius: 6px;
+  outline: none;
+  background-color: $sidebar-header-bg;
+  color: $chat-header-text;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+  }
+
+  &:focus {
+    border-color: $color-primary;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+}
+
 .headerLeft {
   display: flex;
   align-items: center;
@@ -190,6 +288,16 @@
   border-radius: 14px;
   word-break: break-word;
   box-shadow: 0 1px 2px rgba(47, 45, 82, 0.08);
+}
+
+.searchMatchBubble {
+  outline: 2px solid rgba($color-primary, 0.6);
+  outline-offset: 2px;
+}
+
+.activeSearchMatchBubble {
+  outline-color: #ffe066;
+  box-shadow: 0 0 0 4px rgba(255, 224, 102, 0.4), 0 1px 2px rgba(47, 45, 82, 0.08);
 }
 
 .stickerImage {

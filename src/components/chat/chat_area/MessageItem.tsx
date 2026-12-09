@@ -11,10 +11,12 @@ interface MessageItemProps {
     message: ChatMessage;
     isMine: boolean;
     isRoom: boolean;
+    isSearchMatch?: boolean;
+    isActiveSearchResult?: boolean;
 }
 
 export const MessageItem = (
-    {message, isMine, isRoom}: MessageItemProps
+    {message, isMine, isRoom, isSearchMatch = false, isActiveSearchResult = false}: MessageItemProps
 ) => {
     const dispatch = useAppDispatch();
     const {isOpen, roomID: activeRoomID} = useAppSelector((state) => state.videoCall);
@@ -43,13 +45,18 @@ export const MessageItem = (
     }
 
     return (
-        <div className={`${styles.messageRow} ${
-            isMine ? styles.myMessageRow : styles.otherMessageRow
-        }`}>
+        <div
+            className={`${styles.messageRow} ${
+                isMine ? styles.myMessageRow : styles.otherMessageRow
+            }`}
+            data-active-search-result={isActiveSearchResult ? "true" : undefined}>
             <div
-                className={`${styles.messageBubble} ${
-                    isMine ? styles.myBubble : styles.otherBubble
-                }`}>
+                className={[
+                    styles.messageBubble,
+                    isMine ? styles.myBubble : styles.otherBubble,
+                    isSearchMatch ? styles.searchMatchBubble : "",
+                    isActiveSearchResult ? styles.activeSearchMatchBubble : "",
+                ].filter(Boolean).join(" ")}>
                 {isRoom && !isMine && (
                     <span className={styles.senderName}>{message.name}</span>
                 )}

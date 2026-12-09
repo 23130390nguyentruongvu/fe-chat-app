@@ -12,10 +12,20 @@ interface MessageListProps {
     messages: ChatMessage[];
     currentUser: string;
     isRoom: boolean;
+    searchResultIds: ReadonlySet<number>;
+    activeSearchResultId: number | null;
+    searchQuery: string;
 }
 
 export const MessageList = (
-    {currentUser, isRoom, messages}: MessageListProps
+    {
+        currentUser,
+        isRoom,
+        messages,
+        searchResultIds,
+        activeSearchResultId,
+        searchQuery,
+    }: MessageListProps
 ) => {
     const dispatch = useAppDispatch();
     const {selection, page, hasMore, isLoading} = useAppSelector(
@@ -61,6 +71,15 @@ export const MessageList = (
         }
     }, [messages]);
 
+    useEffect(() => {
+        if (activeSearchResultId === null) return;
+
+        const activeResult = listRef.current?.querySelector<HTMLElement>(
+            '[data-active-search-result="true"]'
+        );
+        activeResult?.scrollIntoView({behavior: "smooth", block: "center"});
+    }, [activeSearchResultId, searchQuery, selection?.name, selection?.type]);
+
     return (
         <div ref={listRef} onScroll={handleScroll} className={styles.messageList}>
             {isLoading && page > 1 && (
@@ -73,6 +92,8 @@ export const MessageList = (
                     message={{...msg, createAt: formatActionTime(msg.createAt)}}
                     isMine={msg.name === currentUser}
                     isRoom={isRoom}
+                    isSearchMatch={searchResultIds.has(msg.id)}
+                    isActiveSearchResult={msg.id === activeSearchResultId}
                 />
             ))}
         </div>
