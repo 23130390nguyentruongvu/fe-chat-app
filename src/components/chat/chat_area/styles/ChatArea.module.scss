@@ -280,8 +280,17 @@
 
 .otherMessageRow {
   justify-content: flex-start;
+  align-items: flex-end;
+  gap: 8px;
 }
-
+.messageAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background-color: $sidebar-header-bg;
+}
 .messageBubble {
   max-width: 65%;
   padding: 10px 14px;

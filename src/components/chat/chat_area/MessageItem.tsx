@@ -6,6 +6,9 @@ import {parseCallInvite} from "../../../utils/zegoHelper.ts";
 import {decryptMediaPayload} from "../../../utils/mediaCryptoHelper.ts";
 import {MediaMessageContent} from "../../common/MediaMessageContent.tsx";
 import {parseStickerMessage} from "../../../utils/stickerHelper.ts";
+import {useState} from "react";
+import {getAvatarKey} from "../../../slices/home/sidebarSlice.ts";
+import userImg from "../../../assets/people.png";
 
 interface MessageItemProps {
     message: ChatMessage;
@@ -29,7 +32,15 @@ export const MessageItem = (
     const sticker = parseStickerMessage(message.mes);
     //check user co dang o trong video call room nao khong
     const isCurrentlyInThisCall = isOpen && activeRoomID === callInvite?.roomID;
-
+    // avatar group
+    const senderAvatarFromStore = useAppSelector((state) =>
+        !isMine
+            ? state.sidebarHome.avatarsByUsername[getAvatarKey(message.name, 0)]
+            : undefined
+    );
+    const candidateSenderAvatar = senderAvatarFromStore || userImg;
+    const [failedSenderAvatar, setFailedSenderAvatar] = useState<string | null>(null);
+    const senderAvatarSrc = failedSenderAvatar === candidateSenderAvatar ? userImg : candidateSenderAvatar;
     const handleJoinCall = () => {
         if (!callInvite) return;
 
@@ -50,6 +61,18 @@ export const MessageItem = (
                 isMine ? styles.myMessageRow : styles.otherMessageRow
             }`}
             data-active-search-result={isActiveSearchResult ? "true" : undefined}>
+            {!isMine && (
+                <img
+                    src={senderAvatarSrc}
+                    alt={message.name}
+                    className={styles.messageAvatar}
+                    onError={() => {
+                        if (candidateSenderAvatar !== userImg) {
+                            setFailedSenderAvatar(candidateSenderAvatar);
+                        }
+                    }}
+                />
+            )}
             <div
                 className={[
                     styles.messageBubble,
