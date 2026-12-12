@@ -1,0 +1,29 @@
+@use "../styles/variables" as *;
+
+.page {
+  min-height: 100vh;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background-color: $chat-body-bg;
+  text-align: center;
+}
+
+.content {
+  max-width: 440px;
+}
+
+.code {
+  margin: 0;
+  color: $chat-header-bg;
+  font-size: clamp(72px, 18vw, 120px);
+  line-height: 1;
+}
+
+.title {
+  margin: 16px 0 8px;
+  color: $sidebar-header-bg;
+  font-size: 24px;
+}

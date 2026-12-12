@@ -7,6 +7,7 @@ import Register from "../pages/Register.tsx";
 import {PATHS} from "./pathRoutes.ts";
 import {ProtectedRoute} from "./ProtectedRoute.tsx";
 import ChatArea from "../components/chat/chat_area/ChatArea.tsx";
+import PageNotFound from "../pages/PageNotFound.tsx";
 
 export const AppRouter: React.FC = () => {
     return (
@@ -24,6 +25,8 @@ export const AppRouter: React.FC = () => {
                       <Route index element={<ChatArea/>}/>
                   </Route>
               </Route>
+
+              <Route path="*" element={<PageNotFound/>} />
           </Routes>
       </BrowserRouter>
     );
