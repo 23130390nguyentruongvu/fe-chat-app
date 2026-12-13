@@ -12,33 +12,25 @@ import {
     addOptimisticMessage,
     clearPendingOutRoom,
     setRoomLeaveError,
-    startLeavingRoom,
+    startLeavingRoom, startLoadMore,
 } from "../../../slices/chat_area/chatAreaSlice.ts";
 import {getAvatarKey, mergeAvatars, updateConversationRealtime} from "../../../slices/home/sidebarSlice.ts";
 import {CALL_INVITE_PREFIX, generateCallInviteMessage, generateCallRoomID} from "../../../utils/zegoHelper.ts";
 import {startCall} from "../../../slices/video-call/videoCallSlice.ts";
 import {type UploadingTask, UploadProgressPopup} from "../../common/UploadProgressPopup.tsx";
 import {uploadMediaToCloudinary} from "../../../services/cloudinaryService.ts";
-import {encryptMediaPayload} from "../../../utils/mediaCryptoHelper.ts";
+import {decryptMediaPayload, encryptMediaPayload} from "../../../utils/mediaCryptoHelper.ts";
 import type {SendChatPayload} from "../../../types/websocket/payload.ts";
 import type {ChatMessage} from "../../../types/chat/chat.ts";
 import {createStickerMessage, parseStickerMessage, type StickerItem,} from "../../../utils/stickerHelper.ts";
+import {ChatInfoSidebar, type SharedMediaItem} from "./ChatInfoSidebar.tsx";
 
 export default function ChatArea() {
     const dispatch = useAppDispatch();
-    const {selection, messages, roomMembers, error, pendingOutRoomName} = useAppSelector(
+    const {selection, messages, roomMembers, error, pendingOutRoomName, page, hasMore, isLoading} = useAppSelector(
         (state) => state.chatArea
     );
     const currentUser = useAppSelector((state) => state.auth.userName) || "";
-    const lastOptimisticMessageId = useRef(0);
-    const [membersPopupRoomName, setMembersPopupRoomName] = useState<string | null>(null);
-    const [isMessageSearchOpen, setIsMessageSearchOpen] = useState(false);
-    const [messageSearchQuery, setMessageSearchQuery] = useState("");
-    const [activeMessageSearchIndex, setActiveMessageSearchIndex] = useState(0);
-    const [messageSearchPositionInput, setMessageSearchPositionInput] = useState<string | null>(null);
-
-    //quan li cac task upload dang dang co trong chat hien tai
-    const [uploadingTasks, setUploadingTasks] = useState<UploadingTask[]>([]);
 
     //lay ra user hoac room tu sidebar home chua danh sach room hoac user
     const targetSidebarItem = useAppSelector(
@@ -59,11 +51,25 @@ export default function ChatArea() {
             state.sidebarHome.avatarsByUsername[getAvatarKey(selection.name, typeNum)]
         );
     });
+
+    const lastOptimisticMessageId = useRef(0);
+
+    const [membersPopupRoomName, setMembersPopupRoomName] = useState<string | null>(null);
+    const [isMessageSearchOpen, setIsMessageSearchOpen] = useState(false);
+    const [messageSearchQuery, setMessageSearchQuery] = useState("");
+    const [activeMessageSearchIndex, setActiveMessageSearchIndex] = useState(0);
+    const [messageSearchPositionInput, setMessageSearchPositionInput] = useState<string | null>(null);
+    const [isInfoSidebarOpen, setIsInfoSidebarOpen] = useState(false);
+    const [focusedMessageId, setFocusedMessageId] = useState<number | null>(null);
+    //quan li cac task upload dang dang co trong chat hien tai
+    const [uploadingTasks, setUploadingTasks] = useState<UploadingTask[]>([]);
+
     const isRoom = selection ? selection.type === "ROOM" : false;
     const isRoomHost = useMemo(
         () => isRoom && roomMembers.some((member) => member.isHost && member.name === currentUser),
         [isRoom, roomMembers, currentUser]
     );
+
     const normalizedMessageSearchQuery = isMessageSearchOpen
         ? messageSearchQuery.trim().toLowerCase()
         : "";
@@ -86,6 +92,41 @@ export default function ChatArea() {
         : 0;
     const activeMessageSearchId =
         matchingMessages[currentMessageSearchIndex]?.id ?? null;
+
+    //loc ra cac tin nhan lien quan den media
+    const currentConversationMedia = useMemo<SharedMediaItem[]>(() => {
+        const list: SharedMediaItem[] = [];
+        for (const msg of messages) {
+            const payload = decryptMediaPayload(msg.mes);
+            if (!payload) continue;
+            list.push({
+                messageId: msg.id,
+                sender: msg.name,
+                createAt: msg.createAt,
+                mediaType: payload.mediaType,
+                url: payload.url,
+                fileName: payload.fileName,
+                fileSize: payload.fileSize,
+            });
+        }
+        return list;
+    }, [messages]);
+
+    //load phan trang tin nhan
+    const handleLoadMoreMessages = useCallback(() => {
+        if (!selection || isLoading || !hasMore) return;
+        dispatch(startLoadMore());
+        wsService.send(
+            isRoom ? WS_REQUEST_EVENTS.CHAT_ROOM_GET_MES : WS_REQUEST_EVENTS.CHAT_PEOPLE_GET_MES,
+            {name: selection.name, page: page + 1}
+        );
+    }, [selection, isLoading, hasMore, page, dispatch, isRoom]);
+
+    //chuyen den tin nhan cua media message item
+    const handleNavigateToMessage = (messageId: number) => {
+        setFocusedMessageId(messageId);
+        if (window.innerWidth < 992) setIsInfoSidebarOpen(false);
+    };
 
     //Callbacks
     const handleLeaveRoom = useCallback(() => {
@@ -198,6 +239,7 @@ export default function ChatArea() {
         return uploadingTasks.filter((task) => task.targetKey === currentKey);
     }, [uploadingTasks, selection]);
 
+    //useEffects
     //tai trang dau tien khi mo man hinnh chat
     useEffect(() => {
         if (!selection) return;
@@ -208,6 +250,12 @@ export default function ChatArea() {
         });
         console.log("Send load: " + selection.name);
     }, [isRoom, selection]);
+
+    useEffect(() => {
+        if (focusedMessageId === null) return;
+        const timer = window.setTimeout(() => setFocusedMessageId(null), 2000);
+        return () => window.clearTimeout(timer);
+    }, [focusedMessageId]);
 
     if (!selection) {
         return <NoChatSelect/>;
@@ -334,6 +382,8 @@ export default function ChatArea() {
                     setMessageSearchPositionInput(null);
                 }}
                 isMessageSearchOpen={isMessageSearchOpen}
+                onToggleInfoSidebar={() => setIsInfoSidebarOpen((prev) => !prev)}
+                isInfoSidebarOpen={isInfoSidebarOpen}
             />
 
             {isMessageSearchOpen && (
@@ -432,21 +482,37 @@ export default function ChatArea() {
             )}
 
             {error && <div className={styles.errorBanner}>{error}</div>}
-            <MessageList
-                messages={messages}
-                currentUser={currentUser}
-                isRoom={isRoom}
-                searchResultIds={matchingMessageIds}
-                activeSearchResultId={activeMessageSearchId}
-                searchQuery={messageSearchQuery}
-            />
-            <UploadProgressPopup tasks={currentRoomTasks} />
-            <ChatMessageInput
-                targetName={targetName}
-                onSendMessage={handleSendMessage}
-                onMediaSelect={handleUploadAndSendFile}
-                onSendSticker={handleSendSticker}
-            />
+            <div className={styles.chatWorkspace}>
+                <div className={styles.chatMainColumn}>
+                    <MessageList
+                        messages={messages}
+                        currentUser={currentUser}
+                        isRoom={isRoom}
+                        searchResultIds={matchingMessageIds}
+                        activeSearchResultId={activeMessageSearchId ?? focusedMessageId}
+                        searchQuery={messageSearchQuery}
+                        onLoadMore={handleLoadMoreMessages}
+                    />
+                    <UploadProgressPopup tasks={currentRoomTasks} />
+                    <ChatMessageInput
+                        targetName={targetName}
+                        onSendMessage={handleSendMessage}
+                        onMediaSelect={handleUploadAndSendFile}
+                        onSendSticker={handleSendSticker}
+                    />
+                </div>
+
+                <ChatInfoSidebar
+                    isOpen={isInfoSidebarOpen}
+                    onClose={() => setIsInfoSidebarOpen(false)}
+                    conversationTitle={targetName}
+                    mediaItems={currentConversationMedia}
+                    hasMore={hasMore}
+                    isLoading={isLoading}
+                    onLoadMore={handleLoadMoreMessages}
+                    onNavigateToMessage={handleNavigateToMessage}
+                />
+            </div>
         </section>
     );
 }

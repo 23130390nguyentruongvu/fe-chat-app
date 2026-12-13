@@ -263,6 +263,10 @@
 .headerActions button:hover {
   background-color: rgba(255, 255, 255, 0.12);
 }
+.headerActions button.activeActionBtn {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
 .headerActions button.leaveRoomBtn:hover {
   background-color: rgba(239, 68, 68, 0.2);
   color: #fca5a5;
@@ -639,6 +643,23 @@
 .fileSize {
   font-size: 11px;
   opacity: 0.75;
+}
+
+.chatWorkspace {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.chatMainColumn {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 /*# sourceMappingURL=ChatArea.module.css.map */
