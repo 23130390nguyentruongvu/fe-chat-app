@@ -19,6 +19,8 @@ interface ChatHeaderProps {
     avatarUrl?: string | null;
     isRoomHost?: boolean;
     onRoomAvatarUpdated?: (avatarUrl: string) => void;
+    onToggleInfoSidebar?: () => void;
+    isInfoSidebarOpen?: boolean;
 }
 
 export const ChatHeader = (
@@ -37,6 +39,8 @@ export const ChatHeader = (
         avatarUrl,
         isRoomHost = false,
         onRoomAvatarUpdated,
+        onToggleInfoSidebar,
+        isInfoSidebarOpen = false,
     }: ChatHeaderProps
 ) => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -139,6 +143,17 @@ export const ChatHeader = (
                         <i className="fa-solid fa-users" />
                     </button>
                 )}
+
+                <button
+                    type="button"
+                    title="Kho lưu trữ media"
+                    aria-label="Kho lưu trữ media"
+                    aria-expanded={isInfoSidebarOpen}
+                    aria-controls={isInfoSidebarOpen ? "chat-info-sidebar" : undefined}
+                    className={isInfoSidebarOpen ? styles.activeActionBtn : undefined}
+                    onClick={onToggleInfoSidebar}>
+                    <i className="fa-solid fa-folder-open" />
+                </button>
 
                 {isRoom && (
                     <button

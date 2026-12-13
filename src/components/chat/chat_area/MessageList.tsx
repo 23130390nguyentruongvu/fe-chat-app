@@ -2,10 +2,7 @@ import type {ChatMessage} from "../../../types/chat/chat.ts";
 import {useCallback, useEffect, useLayoutEffect, useRef} from "react";
 import styles from './styles/ChatArea.module.scss';
 import {MessageItem} from "./MessageItem.tsx";
-import {useAppDispatch, useAppSelector} from "../../../app/hooks.tsx";
-import {startLoadMore} from "../../../slices/chat_area/chatAreaSlice.ts";
-import {wsService} from "../../../services/websocketService.ts";
-import {WS_REQUEST_EVENTS} from "../../../types/websocket/requestResponse.ts";
+import {useAppSelector} from "../../../app/hooks.tsx";
 import {formatActionTime} from "../../../utils/FormatDateUtils.ts";
 
 interface MessageListProps {
@@ -15,6 +12,7 @@ interface MessageListProps {
     searchResultIds: ReadonlySet<number>;
     activeSearchResultId: number | null;
     searchQuery: string;
+    onLoadMore: () => void;
 }
 
 export const MessageList = (
@@ -25,9 +23,9 @@ export const MessageList = (
         searchResultIds,
         activeSearchResultId,
         searchQuery,
+        onLoadMore
     }: MessageListProps
 ) => {
-    const dispatch = useAppDispatch();
     const {selection, page, hasMore, isLoading} = useAppSelector(
         (state) => state.chatArea
     );
@@ -61,13 +59,11 @@ export const MessageList = (
             prevScrollHeightRef.current = container.scrollHeight;
             isFetchingMoreRef.current = true;
 
-            const nextPage = page + 1;
-            dispatch(startLoadMore());
-
-            wsService.send(isRoom ? WS_REQUEST_EVENTS.CHAT_ROOM_GET_MES : WS_REQUEST_EVENTS.CHAT_PEOPLE_GET_MES, {
-                name: selection.name,
-                page: nextPage,
-            });
+            if (container.scrollTop === 0) {
+                prevScrollHeightRef.current = container.scrollHeight;
+                isFetchingMoreRef.current = true;
+                onLoadMore();
+            }
         }
     };
 
