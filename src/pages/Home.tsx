@@ -1,7 +1,7 @@
 import Header from "../components/chat/header/Header.tsx";
 import HomeSidebar from "../components/chat/sidebar/HomeSidebar.tsx";
 import {useAppDispatch, useAppSelector} from "../app/hooks.tsx";
-import {authLoggedOut, KEY_RELOGIN_CODE, KEY_USER_NAME, setCurrentUserAvatar} from "../slices/auth/authSlice.ts";
+import {authLoggedOut, setCurrentUserAvatar} from "../slices/auth/authSlice.ts";
 import {getAvatarKey, mergeAvatars, resetSidebar} from "../slices/home/sidebarSlice.ts";
 import {clearRoomLeaveError} from "../slices/chat_area/chatAreaSlice.ts";
 import {wsService} from "../services/websocketService.ts";
@@ -15,6 +15,7 @@ import styles from "./Home.module.scss";
 import {Outlet} from "react-router-dom";
 import {useState} from "react";
 import {VideoCallModal} from "../components/chat/video-call/VideoCallModal.tsx";
+import {clearAuthSession} from "../utils/authSessionStorage.ts";
 
 export default function Home() {
     const dispatch = useAppDispatch();
@@ -61,8 +62,7 @@ export default function Home() {
             console.error('Không nhận được xác nhận đăng xuất từ máy chủ.');
         }
 
-        sessionStorage.removeItem(KEY_USER_NAME);
-        sessionStorage.removeItem(KEY_RELOGIN_CODE);
+        clearAuthSession();
         dispatch(authLoggedOut());
         dispatch(resetSidebar());
         dispatch(clearRoomLeaveError());

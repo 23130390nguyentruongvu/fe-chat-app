@@ -1,7 +1,5 @@
 import {createSlice, type PayloadAction} from "@reduxjs/toolkit";
-
-export const KEY_USER_NAME = "AUTH_KEY_USER_NAME";
-export const KEY_RELOGIN_CODE = "AUTH_KEY_RELOGIN_CODE";
+import {getAuthSession} from "../../utils/authSessionStorage.ts";
 
 export const AUTH_STATUS = {
     IDLE: 'idle',
@@ -24,13 +22,12 @@ interface AuthState {
     avatarUrl: string | null;
 }
 
-const savedUserName = sessionStorage.getItem(KEY_USER_NAME);
-const savedReLoginCode = sessionStorage.getItem(KEY_RELOGIN_CODE);
+const savedSession = getAuthSession();
 
 const authStateInit: AuthState = {
-    userName: savedUserName,
-    reLoginCode: savedReLoginCode,
-    status: savedUserName && savedReLoginCode ? AUTH_STATUS.RESTORING : AUTH_STATUS.IDLE,
+    userName: savedSession?.user ?? null,
+    reLoginCode: savedSession?.code ?? null,
+    status: savedSession ? AUTH_STATUS.RESTORING : AUTH_STATUS.IDLE,
     error: null,
     registrationStatus: 'idle',
     registrationMessage: null,

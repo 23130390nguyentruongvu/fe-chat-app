@@ -6,6 +6,7 @@ import type {
 } from "../types/websocket/requestResponse.ts";
 import {WS_ACTION, WS_RESPONSE_EVENTS} from "../types/websocket/requestResponse.ts";
 import type {CheckUserOnlineOrExistData} from "../types/websocket/payload.ts";
+import {markAuthSessionDisconnected} from "../utils/authSessionStorage.ts";
 
 const RECONNECT_WINDOW_MS = 2 * 60 * 60 * 1000;
 
@@ -34,6 +35,7 @@ class WebsocketService {
     private pendingSends: PendingSend[];
     private pendingOnlineChecks: PendingOnlineCheck[];
     private onlineCheckInFlight: PendingOnlineCheck | null;
+    private connection: number;
     //Mỗi 1 sự kiện trả về server sẽ có các listener (callbacks) đăng kí nghe nó
     private listeners: Map<WsResponseEvent, Set<EventCallback<unknown>>>;
     private readonly URL = 'wss://chat.longapp.io.vn/chat/chat';
@@ -47,6 +49,7 @@ class WebsocketService {
         this.pendingSends = [];
         this.pendingOnlineChecks = [];
         this.onlineCheckInFlight = null;
+        this.connection = 0;
         this.listeners = new Map();
     }
 
@@ -83,8 +86,10 @@ class WebsocketService {
     private openConnection() {
         this.ws = new WebSocket(this.URL);
         const connection = this.ws;
+        const connectionId = ++this.connection;
         this.ws.onopen = () => {
             if (this.ws !== connection) return;
+            console.info("WebSocket connected", {connectionId});
             this.reconnectStartedAt = null;
             this.reconnectDelay = 1000;
             this.onOpenCallback?.();
@@ -93,11 +98,15 @@ class WebsocketService {
 
         //listen
         this.ws.onmessage = (event) => {
-            console.log(`Received ${JSON.stringify(event.data)}`);
             if (this.ws !== connection) return;
             try {
                 const response: WsResponse<unknown> = JSON.parse(event.data);
                 if (response.event) {
+                    console.info("WebSocket response", {
+                        connectionId,
+                        event: response.event,
+                        status: response.status,
+                    });
                     if (response.event === WS_RESPONSE_EVENTS.CHECK_USER_ONLINE
                     ) {
                         const pendingCheck = this.onlineCheckInFlight;
@@ -127,7 +136,8 @@ class WebsocketService {
 
         this.ws.onclose = () => {
             if (this.ws !== connection) return;
-            console.error('Closed websocket');
+            console.info("WebSocket closed", {connectionId});
+            markAuthSessionDisconnected();
             this.ws = null;
             this.scheduleReconnect();
         };
@@ -154,7 +164,10 @@ class WebsocketService {
 
         try {
             this.ws.send(JSON.stringify(requestToServer));
-            console.log(JSON.stringify(requestToServer));
+            console.info("WebSocket request", {
+                connectionId: this.connection,
+                event: requestEvent,
+            });
             return true;
         } catch (error) {
             console.error('Không thể gửi yêu cầu qua websocket:', error);
