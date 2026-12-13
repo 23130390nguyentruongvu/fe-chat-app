@@ -232,7 +232,7 @@ export default function ChatArea() {
                 hasUnread: false,
             },
         }];
-    });
+    }).sort((a, b) => Number(b.isHost) - Number(a.isHost));
     const targetName = targetSidebarItem?.name ?? selection.name;
     const handleMessageSearchNavigation = (direction: -1 | 1) => {
         setMessageSearchPositionInput(null);
@@ -424,6 +424,7 @@ export default function ChatArea() {
                                 userOrRoom={userOrRoom}
                                 isHost={isHost}
                                 isCurrentUser={isCurrentUser}
+                                showOnlineStatus={false}
                             />
                         ))}
                     </div>

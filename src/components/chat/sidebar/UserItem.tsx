@@ -12,10 +12,12 @@ export default function UserOrRoomItem({
     userOrRoom,
     isCurrentUser = false,
     isHost = false,
+    showOnlineStatus = true,
 }: {
     userOrRoom: SidebarConversation;
     isCurrentUser?: boolean;
     isHost?: boolean;
+    showOnlineStatus?: boolean;
 }) {
     const cachedAvatar = useAppSelector(
         (state) =>
@@ -57,7 +59,7 @@ export default function UserOrRoomItem({
                         if (candidateAvatar !== defaultAvatar) {
                             setFailedAvatarUrl(candidateAvatar);
                         }}}/>
-                {userOrRoom.type === 0 && (
+                {showOnlineStatus && userOrRoom.type === 0 && (
                     <span
                         className={`${styles.onlineIndicator} ${
                             userOrRoom.isOnline
