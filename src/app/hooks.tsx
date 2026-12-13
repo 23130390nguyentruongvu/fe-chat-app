@@ -3,13 +3,13 @@ import {store, type AppDispatch, type RootState} from "./store.tsx";
 import {useEffect} from "react";
 import {wsService} from "../services/websocketService.ts";
 import {
+    AUTH_STATUS,
     authFailed,
     authSucceeded,
-    KEY_RELOGIN_CODE,
-    KEY_USER_NAME,
     registrationFailed,
     registrationSucceeded, setCurrentUserAvatar,
 } from "../slices/auth/authSlice.ts";
+import {clearAuthSession, saveAuthSession} from "../utils/authSessionStorage.ts";
 import type {
     CheckUserOnlineOrExistData,
     ChatWithRoomSuccessData,
@@ -119,44 +119,51 @@ export const useWebsocketServiceSubscriber = () => {
 
     useEffect(() => {
         //Auth
-        const handleSuccess = (reLoginCode: string) => {
-            const userName = store.getState().auth.userName;
+        const handleSuccess = (
+            expectedStatus: typeof AUTH_STATUS.LOADING | typeof AUTH_STATUS.RESTORING,
+            reLoginCode: string
+        ) => {
+            const authState = store.getState().auth;
+            if (authState.status !== expectedStatus) return;
+
+            const userName = authState.userName;
             if (!userName) {
-                sessionStorage.removeItem(KEY_USER_NAME);
-                sessionStorage.removeItem(KEY_RELOGIN_CODE);
+                clearAuthSession();
                 dispatch(authFailed('Không tìm thấy tên người dùng trong phiên đăng nhập.'));
                 return;
             }
 
-            sessionStorage.setItem(KEY_USER_NAME, userName);
-            sessionStorage.setItem(KEY_RELOGIN_CODE, reLoginCode);
+            saveAuthSession(userName, reLoginCode);
             dispatch(authSucceeded({userName, reLoginCode}));
+        };
+
+        const handleFailure = (
+            expectedStatus: typeof AUTH_STATUS.LOADING | typeof AUTH_STATUS.RESTORING,
+            message: string
+        ) => {
+            if (store.getState().auth.status !== expectedStatus) return;
+            clearAuthSession();
+            dispatch(authFailed(message));
         };
 
         const loginUnsubscribe = wsService.listenResponseEvent<LoginResponseData>(
             WS_RESPONSE_EVENTS.LOGIN,
             (response) => {
                 if (response.status === WS_RESPONSE_STATUS.SUCCESS) {
-                    handleSuccess(response.data.RE_LOGIN_CODE);
+                    handleSuccess(AUTH_STATUS.LOADING, response.data.RE_LOGIN_CODE);
                     return;
                 }
-
-                sessionStorage.removeItem(KEY_USER_NAME);
-                sessionStorage.removeItem(KEY_RELOGIN_CODE);
-                dispatch(authFailed(response.mes));
+                handleFailure(AUTH_STATUS.LOADING, response.mes);
             },
         );
         const reLoginUnsubscribe = wsService.listenResponseEvent<LoginResponseData>(
             WS_RESPONSE_EVENTS.RE_LOGIN,
             (response) => {
                 if (response.status === WS_RESPONSE_STATUS.SUCCESS) {
-                    handleSuccess(response.data.RE_LOGIN_CODE);
+                    handleSuccess(AUTH_STATUS.RESTORING, response.data.RE_LOGIN_CODE);
                     return;
                 }
-
-                sessionStorage.removeItem(KEY_USER_NAME);
-                sessionStorage.removeItem(KEY_RELOGIN_CODE);
-                dispatch(authFailed(response.mes));
+                handleFailure(AUTH_STATUS.RESTORING, response.mes);
             },
         );
 

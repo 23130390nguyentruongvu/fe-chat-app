@@ -5,9 +5,10 @@ import Loading from "../components/common/Loading.tsx";
 import {useAppDispatch, useAppSelector} from "../app/hooks.tsx";
 import {store} from "../app/store.tsx";
 import {wsService} from "../services/websocketService.ts";
-import {authFailed, AUTH_STATUS, KEY_RELOGIN_CODE, KEY_USER_NAME, loginStarted,} from "../slices/auth/authSlice.ts";
+import {authFailed, AUTH_STATUS, loginStarted,} from "../slices/auth/authSlice.ts";
 import {PATHS} from "../routers/pathRoutes.ts";
 import { WS_REQUEST_EVENTS } from "../types/websocket/requestResponse.ts";
+import {clearAuthSession} from "../utils/authSessionStorage.ts";
 
 function Login(){
     const [username, setUsername] = useState<string>('');
@@ -29,8 +30,7 @@ function Login(){
         void wsService.sendWhenConnected(WS_REQUEST_EVENTS.LOGIN, {user: normalUsername, pass: password})
             .catch(() => {
                 if (store.getState().auth.status !== AUTH_STATUS.LOADING) return;
-                sessionStorage.removeItem(KEY_USER_NAME);
-                sessionStorage.removeItem(KEY_RELOGIN_CODE);
+                clearAuthSession();
                 dispatch(authFailed('Không thể gửi yêu cầu đăng nhập. Vui lòng kiểm tra kết nối.'));
             });
     };
