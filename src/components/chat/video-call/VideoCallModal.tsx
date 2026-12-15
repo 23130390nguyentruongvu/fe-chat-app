@@ -82,7 +82,7 @@ export const VideoCallModal = () => {
             <div className={styles.topBar}>
                 <div className={styles.title}>
                     <span>
-                        {callType === "ROOM" ? `Nhóm: ${targetName}` : `Gọi cho ${targetName}`}
+                        {callType === "ROOM" ? `Nhóm: ${targetName}` : "Cuộc gọi 1 - 1"}
                     </span>
                 </div>
                 <div className={styles.controls}>
