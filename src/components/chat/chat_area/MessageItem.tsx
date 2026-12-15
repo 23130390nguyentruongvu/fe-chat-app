@@ -44,6 +44,11 @@ export const MessageItem = (
     const handleJoinCall = () => {
         if (!callInvite) return;
 
+        if(isOpen) {
+            alert("Vui lòng thoát phòng hiện tại trước khi gọi phòng mới!");
+            return;
+        }
+
         dispatch(
             joinCall({
                 roomID: callInvite.roomID,
