@@ -31,6 +31,7 @@ export default function ChatArea() {
         (state) => state.chatArea
     );
     const currentUser = useAppSelector((state) => state.auth.userName) || "";
+    const isOpenVideoChat = useAppSelector((state) => state.videoCall.isOpen);
 
     //lay ra user hoac room tu sidebar home chua danh sach room hoac user
     const targetSidebarItem = useAppSelector(
@@ -334,6 +335,11 @@ export default function ChatArea() {
         handleSendMessage(createStickerMessage(sticker));
     const handleStartVideoCall = () => {
         if (!selection || !currentUser) return;
+
+        if(isOpenVideoChat) {
+            alert("Vui lòng rời khỏi cuộc trò chuyện video trước khi gọi video mới!");
+            return;
+        }
 
         const callType = selection.type === "ROOM" ? "ROOM" : "PEOPLE";
         const roomId = generateCallRoomID(callType, currentUser, selection.name);
